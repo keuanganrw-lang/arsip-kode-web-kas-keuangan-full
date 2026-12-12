@@ -21,3 +21,9 @@ test/output/
 
 # Local backups
 backup-pre-pdf/
+
+# Local backup files
+*.bak
+*.backup
+*.backup-*
+backup-pre-pdf/
