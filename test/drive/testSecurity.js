@@ -1,4 +1,4 @@
-const { verifySignedState, generateSignedState, handleCallback } = require('./googleDriveService');
+const { verifySignedState, generateSignedState, handleCallback } = require('../../lib/drive/googleDriveService');
 
 function runSecurityTests() {
     console.log('Memulai unit test keamanan OAuth state & HMAC...');

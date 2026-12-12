@@ -3,7 +3,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { PassThrough } = require('stream');
-const R = require('../api/drive/reportPdf');
+const R = require('../lib/drive/reportPdf');
 const { createReportHandler, upsertReportPdfWith, monthRange } = require('../api/drive/report');
 
 let pass = 0, fail = 0;
@@ -96,7 +96,7 @@ const asDriveClient = (d) => ({ files: d.files_api });
 
 function mkHandler(rows, drv, sbOpts) {
     const sb = fakeSupabase(rows, sbOpts);
-    const real = require('../api/drive/authMiddleware');
+    const real = require('../lib/drive/authMiddleware');
     let admin = true;
     const h = createReportHandler({
         requireAdmin: async (req, res, next) => { if (!admin) { res.statusCode = 401; res.setHeader('Content-Type', 'application/json'); return res.end('{"error":"Unauthorized"}'); } return next(); },

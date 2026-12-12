@@ -1,5 +1,5 @@
-const { handleAuth, handleCallback, handleCheckConnection } = require('./googleDriveService');
-const { requireAdmin } = require('./authMiddleware');
+const { handleAuth, handleCallback, handleCheckConnection } = require('../../lib/drive/googleDriveService');
+const { requireAdmin } = require('../../lib/drive/authMiddleware');
 
 module.exports = async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);

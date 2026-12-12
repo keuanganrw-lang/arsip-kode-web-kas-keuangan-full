@@ -6,7 +6,7 @@ const readline = require('readline');
 // Skrip utilitas bootstrap aman untuk menangkap refresh token dan menyimpannya ke .env.local
 // TANPA mencetak nilai token mentah ke terminal publik.
 
-const ENV_LOCAL_PATH = path.join(__dirname, '../../.env.local');
+const ENV_LOCAL_PATH = path.join(__dirname, '../.env.local');
 
 // Load .env.local manually without dotenv package
 if (fs.existsSync(ENV_LOCAL_PATH)) {
@@ -34,7 +34,7 @@ async function bootstrap() {
     console.log('=== Bootstrap Lokal Aman Google OAuth 2.0 Kas RW 08 ===');
     
     // 1. Periksa file .gitignore
-    const gitignorePath = path.join(__dirname, '../../.gitignore');
+    const gitignorePath = path.join(__dirname, '../.gitignore');
     if (fs.existsSync(gitignorePath)) {
         const gitignoreContent = fs.readFileSync(gitignorePath, 'utf8');
         if (!gitignoreContent.includes('.env.local')) {
@@ -75,7 +75,7 @@ async function bootstrap() {
         output: process.stdout
     });
 
-    rl.question('\nMasukkan authorization code dari URL callback: async (code) => {}', async (code) => {
+    rl.question('\nMasukkan authorization code dari URL callback: ', async (code) => {
         rl.close();
         if (!code || code.trim() === '') {
             console.error('[GAGAL] Authorization code kosong.');

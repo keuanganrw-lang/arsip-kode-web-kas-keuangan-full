@@ -5,7 +5,7 @@
 // Jika belum ada -> dibuat baru. Operasi DB memakai token admin (RLS tetap berlaku); tanpa service-role key.
 
 const { Readable } = require('stream');
-const { renderReportPdf, buildReportFileName, MONTH_NAMES } = require('./reportPdf');
+const { renderReportPdf, buildReportFileName, MONTH_NAMES } = require('../../lib/drive/reportPdf');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAIN_FOLDER_NAME = 'KAS RW 08 - SINDUREJAN';
@@ -150,7 +150,7 @@ async function upsertReportPdfWith(drive, folderId, { reportKey, fileName, buffe
 
 let cachedPdfFolderId = null;
 function createDefaultDrive() {
-    const { getDriveClient, getOrCreateFolder } = require('./googleDriveService');
+    const { getDriveClient, getOrCreateFolder } = require('../../lib/drive/googleDriveService');
     return {
         async upsertReportPdf(params) {
             const drive = await getDriveClient();
@@ -289,7 +289,7 @@ function createReportHandler(deps) {
 }
 
 function createDefaultHandler() {
-    const { requireAdmin, getSupabaseClient } = require('./authMiddleware');
+    const { requireAdmin, getSupabaseClient } = require('../../lib/drive/authMiddleware');
     return createReportHandler({ requireAdmin, getSupabaseClient, drive: createDefaultDrive() });
 }
 

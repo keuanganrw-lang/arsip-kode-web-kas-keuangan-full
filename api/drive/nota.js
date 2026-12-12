@@ -6,7 +6,7 @@
 // Semua method wajib token admin. Operasi DB memakai token admin (RLS tetap berlaku);
 // tidak ada service-role key. Kredensial Google hanya ada di server.
 
-const { MAX_NOTA_BYTES, NotaError, validateNotaFile } = require('./notaValidation');
+const { MAX_NOTA_BYTES, NotaError, validateNotaFile } = require('../../lib/drive/notaValidation');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DRIVE_ID_RE = /^[A-Za-z0-9_-]{10,128}$/;
@@ -239,8 +239,8 @@ function createNotaHandler(deps) {
 }
 
 function createDefaultHandler() {
-    const { requireAdmin, getSupabaseClient } = require('./authMiddleware');
-    const up = require('./upload');
+    const { requireAdmin, getSupabaseClient } = require('../../lib/drive/authMiddleware');
+    const up = require('../../lib/drive/upload');
     return createNotaHandler({
         requireAdmin,
         getSupabaseClient,

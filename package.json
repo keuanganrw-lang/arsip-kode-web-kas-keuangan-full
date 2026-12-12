@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node test/nota.test.js && node api/drive/testSecurity.js && node test/report.test.js"
+    "test": "node test/nota.test.js && node test/drive/testSecurity.js && node test/report.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

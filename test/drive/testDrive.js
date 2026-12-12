@@ -1,4 +1,4 @@
-const { getDriveClient, getOrCreateFolder } = require('./googleDriveService');
+const { getDriveClient, getOrCreateFolder } = require('../../lib/drive/googleDriveService');
 const { Readable } = require('stream');
 
 async function testDriveOperations() {

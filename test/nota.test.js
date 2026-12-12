@@ -1,9 +1,9 @@
 // Jalankan: node test/nota.test.js  (tanpa credential asli; Drive & Supabase disimulasikan di memori)
 const assert = require('assert');
 const { Readable, PassThrough } = require('stream');
-const { validateNotaFile, MAX_NOTA_BYTES } = require('../api/drive/notaValidation');
+const { validateNotaFile, MAX_NOTA_BYTES } = require('../lib/drive/notaValidation');
 const { createNotaHandler } = require('../api/drive/nota');
-const realAuth = require('../api/drive/authMiddleware');
+const realAuth = require('../lib/drive/authMiddleware');
 
 let pass = 0, fail = 0;
 async function t(name, fn) {
