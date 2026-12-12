@@ -1,0 +1,1049 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Kas RW 08</title>
+    <!-- Tailwind CSS CDN untuk styling yang bersih dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Container Utama Login (ditampilkan saat belum login) -->
+    <div id="login-container" class="container mx-auto px-4 min-h-screen flex items-center justify-center">
+        <div id="auth-card" class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+            <h1 class="text-2xl font-bold mb-6 text-center text-gray-800">Admin Login Kas RW 08</h1>
+
+            <!-- Error / Status Message -->
+            <div id="message-container" class="hidden mb-4 p-3 rounded text-sm"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="email">Email</label>
+                    <input type="email" id="email" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="admin@rw08.com">
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="password">Password</label>
+                    <div class="relative">
+                        <input type="password" id="password" required 
+                               class="w-full px-3 py-2 pr-10 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
+                        <button type="button" id="toggle-password" aria-label="Tampilkan atau sembunyikan password"
+                                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i id="toggle-password-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" id="login-btn"
+                        class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded hover:bg-blue-700 transition duration-200">
+                    Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Container (Hidden by default, max-w-7xl responsive) -->
+    <div id="dashboard-container" class="hidden container mx-auto px-4 py-8 max-w-7xl">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-md">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-gray-200">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Dashboard Admin Kas RW 08</h1>
+                    <p class="text-gray-600 mt-1">Selamat datang, <span id="admin-email" class="font-semibold text-gray-800"></span></p>
+                    <span class="inline-block mt-2 px-3 py-1 bg-green-100 text-green-700 font-medium text-xs rounded-full">Role: Admin Terverifikasi</span>
+                </div>
+                <button id="logout-btn" 
+                        class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200 flex items-center text-sm">
+                    <i class="fa-solid fa-right-from-bracket mr-2"></i> Logout
+                </button>
+            </div>
+
+            <!-- 4 Kartu Statistik -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                <!-- Saldo -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Saldo</p>
+                        <p id="stat-saldo" class="text-2xl font-bold text-gray-900 mt-1">Rp 0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+
+                <!-- Pemasukan -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Pemasukan</p>
+                        <p id="stat-income" class="text-2xl font-bold text-green-600 mt-1">Rp 0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-50 text-green-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+
+                <!-- Pengeluaran -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Pengeluaran</p>
+                        <p id="stat-expense" class="text-2xl font-bold text-red-600 mt-1">Rp 0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                    </div>
+                </div>
+
+                <!-- Jumlah Transaksi -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Jumlah Transaksi</p>
+                        <p id="stat-count" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Section -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-gray-800">Google Drive Integration</h2>
+                </div>
+                <div class="p-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Status Koneksi Google Drive</p>
+                            <p id="drive-status-text" class="text-xs text-gray-500 mt-1">Belum diperiksa</p>
+                        </div>
+                        <button id="check-drive-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200 flex items-center text-sm">
+                            <i class="fa-solid fa-cloud-arrow-down mr-2"></i> Periksa Koneksi
+                        </button>
+                    </div>
+                    <div id="drive-result" class="hidden mt-4 p-4 text-sm rounded border"></div>
+                </div>
+            </div>
+
+            <!-- Transactions Section -->
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800">Daftar Transaksi Kas RW 08</h2>
+                        <span id="tx-count" class="text-sm text-gray-500"></span>
+                    </div>
+                    <button id="open-add-tx-modal" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200 flex items-center text-sm">
+                        <i class="fa-solid fa-plus mr-2"></i> Tambah Transaksi
+                    </button>
+                </div>
+
+                <!-- Status Messages for Transactions -->
+                <div id="tx-message" class="hidden p-4 text-sm m-4 rounded"></div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Nominal</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Loading State -->
+                <div id="tx-loading" class="text-center py-12 text-gray-500 hidden">
+                    <i class="fa-solid fa-spinner fa-spin mr-2 text-blue-600 text-lg"></i> Memuat data transaksi...
+                </div>
+
+                <!-- Empty State -->
+                <div id="tx-empty" class="text-center py-12 text-gray-500 hidden">
+                    <i class="fa-solid fa-folder-open text-3xl mb-2 text-gray-400"></i>
+                    <p>Belum ada data transaksi.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form Tambah Transaksi -->
+    <div id="add-tx-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Tambah Transaksi Baru</h3>
+                <button type="button" id="close-add-tx-modal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="add-tx-form" class="p-6 space-y-4">
+                <!-- Modal Message Container -->
+                <div id="modal-msg" class="hidden p-3 rounded text-sm"></div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-type">Jenis Transaksi <span class="text-red-500">*</span></label>
+                    <select id="tx-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-category">Kategori <span class="text-red-500">*</span></label>
+                    <select id="tx-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Pilih Kategori...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-amount">Nominal (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" id="tx-amount" min="1" step="any" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Contoh: 50000">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-date">Tanggal Transaksi <span class="text-red-500">*</span></label>
+                    <input type="date" id="tx-date" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-description">Keterangan (Opsional)</label>
+                    <textarea id="tx-description" rows="3" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="Keterangan atau catatan transaksi..."></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-add-tx" 
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm">
+                        Batal
+                    </button>
+                    <button type="submit" id="save-tx-btn" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm flex items-center">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Form Edit Transaksi -->
+    <div id="edit-tx-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Edit Transaksi</h3>
+                <button type="button" id="close-edit-tx-modal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="edit-tx-form" class="p-6 space-y-4">
+                <input type="hidden" id="edit-tx-id">
+                <div id="edit-modal-msg" class="hidden p-3 rounded text-sm"></div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-type">Jenis Transaksi <span class="text-red-500">*</span></label>
+                    <select id="edit-tx-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-category">Kategori <span class="text-red-500">*</span></label>
+                    <select id="edit-tx-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Pilih Kategori...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-amount">Nominal (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" id="edit-tx-amount" min="1" step="any" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Contoh: 50000">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-date">Tanggal Transaksi <span class="text-red-500">*</span></label>
+                    <input type="date" id="edit-tx-date" min="2000-01-01" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-description">Keterangan (Opsional)</label>
+                    <textarea id="edit-tx-description" rows="3" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="Keterangan atau catatan transaksi..."></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-edit-tx" 
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm">
+                        Batal
+                    </button>
+                    <button type="submit" id="update-tx-btn" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm flex items-center">
+                        Perbarui
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script Utama -->
+    <script type="module">
+        import { supabasePromise } from './supabaseClient.js';
+
+        const loginForm = document.getElementById('login-form');
+        const loginContainer = document.getElementById('login-container');
+        const authCard = document.getElementById('auth-card');
+        const dashboardContainer = document.getElementById('dashboard-container');
+        const messageContainer = document.getElementById('message-container');
+        const logoutBtn = document.getElementById('logout-btn');
+        const adminEmailSpan = document.getElementById('admin-email');
+        const loginBtn = document.getElementById('login-btn');
+
+        const txTableBody = document.getElementById('tx-table-body');
+        const txLoading = document.getElementById('tx-loading');
+        const txEmpty = document.getElementById('tx-empty');
+        const txMessage = document.getElementById('tx-message');
+        const txCount = document.getElementById('tx-count');
+
+        // Statistik Elements
+        const statSaldo = document.getElementById('stat-saldo');
+        const statIncome = document.getElementById('stat-income');
+        const statExpense = document.getElementById('stat-expense');
+        const statCount = document.getElementById('stat-count');
+
+        // Modal Edit Elements
+        const editTxModal = document.getElementById('edit-tx-modal');
+        const closeEditTxModalBtn = document.getElementById('close-edit-tx-modal');
+        const cancelEditTxBtn = document.getElementById('cancel-edit-tx');
+        const editTxForm = document.getElementById('edit-tx-form');
+        const editModalMsg = document.getElementById('edit-modal-msg');
+        const updateTxBtn = document.getElementById('update-tx-btn');
+        const editTxIdInput = document.getElementById('edit-tx-id');
+        const editTxTypeSelect = document.getElementById('edit-tx-type');
+        const editTxCategorySelect = document.getElementById('edit-tx-category');
+        const editTxAmountInput = document.getElementById('edit-tx-amount');
+        const editTxDateInput = document.getElementById('edit-tx-date');
+
+        function getLocalDateString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        editTxDateInput.max = getLocalDateString();
+        const editTxDescriptionInput = document.getElementById('edit-tx-description');
+        const openAddTxModalBtn = document.getElementById('open-add-tx-modal');
+        const closeAddTxModalBtn = document.getElementById('close-add-tx-modal');
+        const cancelAddTxBtn = document.getElementById('cancel-add-tx');
+        const addTxModal = document.getElementById('add-tx-modal');
+        const addTxForm = document.getElementById('add-tx-form');
+        const modalMsg = document.getElementById('modal-msg');
+        const saveTxBtn = document.getElementById('save-tx-btn');
+        const txCategorySelect = document.getElementById('tx-category');
+        const txDateInput = document.getElementById('tx-date');
+
+        let currentAdminUser = null;
+        let categoriesList = [];
+
+        function showMessage(text, isError = true) {
+            messageContainer.textContent = text;
+            messageContainer.className = `mb-4 p-3 rounded text-sm ${isError ? 'bg-red-100 text-red-700 border border-red-400' : 'bg-green-100 text-green-700 border border-green-400'}`;
+            messageContainer.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            messageContainer.classList.add('hidden');
+        }
+
+        function showTxMessage(text, isError = true) {
+            txMessage.textContent = text;
+            txMessage.className = `p-4 text-sm m-4 rounded ${isError ? 'bg-red-100 text-red-700 border border-red-400' : 'bg-green-100 text-green-700 border border-green-400'}`;
+            txMessage.classList.remove('hidden');
+        }
+
+        function hideTxMessage() {
+            txMessage.classList.add('hidden');
+        }
+
+        function showModalMsg(text, isError = true) {
+            modalMsg.textContent = text;
+            modalMsg.className = `p-3 rounded text-sm ${isError ? 'bg-red-100 text-red-700 border border-red-400' : 'bg-green-100 text-green-700 border border-green-400'}`;
+            modalMsg.classList.remove('hidden');
+        }
+
+        function hideModalMsg() {
+            modalMsg.classList.add('hidden');
+        }
+
+        function formatRupiah(amount) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+        }
+
+        function updateStatistics(transactions) {
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            transactions.forEach(tx => {
+                const amount = Number(tx.amount) || 0;
+                if (tx.type === 'income') {
+                    totalIncome += amount;
+                } else if (tx.type === 'expense') {
+                    totalExpense += amount;
+                }
+            });
+
+            const saldo = totalIncome - totalExpense;
+
+            statSaldo.textContent = formatRupiah(saldo);
+            statIncome.textContent = formatRupiah(totalIncome);
+            statExpense.textContent = formatRupiah(totalExpense);
+            statCount.textContent = transactions.length.toLocaleString('id-ID');
+        }
+
+        async function loadCategories(supabase) {
+            try {
+                const { data, error } = await supabase
+                    .from('categories')
+                    .select('id, name')
+                    .order('name', { ascending: true });
+
+                if (error) throw error;
+
+                categoriesList = data || [];
+                txCategorySelect.innerHTML = '<option value="">Pilih Kategori...</option>';
+                categoriesList.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.name;
+                    txCategorySelect.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Error loading categories:', err.message);
+            }
+        }
+
+        async function fetchTransactions(supabase) {
+            txLoading.classList.remove('hidden');
+            txEmpty.classList.add('hidden');
+            txTableBody.innerHTML = '';
+            hideTxMessage();
+
+            try {
+                const { data, error } = await supabase
+                    .from('transactions')
+                    .select(`
+                        id,
+                        transaction_date,
+                        type,
+                        amount,
+                        description,
+                        category_id,
+                        categories (
+                            name
+                        )
+                    `)
+                    .order('transaction_date', { ascending: false })
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                txLoading.classList.add('hidden');
+
+                const transactions = data || [];
+                
+                // Hitung dan perbarui 4 kartu statistik dari data asli Supabase
+                updateStatistics(transactions);
+
+                if (transactions.length === 0) {
+                    txEmpty.classList.remove('hidden');
+                    txCount.textContent = '0 transaksi';
+                    return;
+                }
+
+                txCount.textContent = `${transactions.length} transaksi`;
+
+                transactions.forEach(tx => {
+                    const tr = document.createElement('tr');
+                    
+                    // Format Date (DD/MM/YYYY)
+                    const dateObj = new Date(tx.transaction_date);
+                    const formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : tx.transaction_date;
+
+                    // Type Badge
+                    const isIncome = tx.type === 'income';
+                    const typeBadgeClass = isIncome ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                    const typeText = isIncome ? 'Pemasukan' : 'Pengeluaran';
+
+                    // Amount styling
+                    const amountClass = isIncome ? 'text-green-600 font-semibold' : 'text-gray-900 font-semibold';
+                    const amountPrefix = isIncome ? '+ ' : '- ';
+
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formattedDate}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${typeBadgeClass}">
+                                ${typeText}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${tx.categories ? tx.categories.name : '-'}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">${tx.description || '-'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right ${amountClass}">${amountPrefix}${formatRupiah(tx.amount)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                            <button class="edit-btn text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition duration-200" title="Edit Transaksi" data-id="${tx.id}">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="delete-btn text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition duration-200" title="Hapus Transaksi" data-id="${tx.id}">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    `;
+                    txTableBody.appendChild(tr);
+
+                    // Attach event listeners for edit and delete buttons on this row
+                    const editBtn = tr.querySelector('.edit-btn');
+                    const deleteBtn = tr.querySelector('.delete-btn');
+
+                    editBtn.addEventListener('click', () => {
+                        editModalMsg.classList.add('hidden');
+                        editTxForm.reset();
+                        
+                        // Populate modal fields
+                        editTxIdInput.value = tx.id;
+                        editTxTypeSelect.value = tx.type;
+                        
+                        // Populate category dropdown
+                        editTxCategorySelect.innerHTML = '<option value="">Pilih Kategori...</option>';
+                        categoriesList.forEach(cat => {
+                            const opt = document.createElement('option');
+                            opt.value = cat.id;
+                            opt.textContent = cat.name;
+                            if (cat.id === tx.category_id) {
+                                opt.selected = true;
+                            }
+                            editTxCategorySelect.appendChild(opt);
+                        });
+
+                        editTxAmountInput.value = tx.amount;
+                        editTxDateInput.value = tx.transaction_date;
+                        editTxDescriptionInput.value = tx.description || '';
+
+                        editTxModal.classList.remove('hidden');
+                    });
+
+                    deleteBtn.addEventListener('click', async () => {
+                        if (!currentAdminUser) {
+                            showTxMessage('Akses ditolak. Admin belum terverifikasi.');
+                            return;
+                        }
+
+                        if (!confirm(`Apakah Anda yakin ingin menghapus transaksi tanggal ${formattedDate} sebesar ${formatRupiah(tx.amount)}?`)) {
+                            return;
+                        }
+
+                        try {
+                            const supabase = await supabasePromise;
+                            
+                            // Re-verify admin role before delete
+                            const { data: profile, error: profileError } = await supabase
+                                .from('profiles')
+                                .select('role')
+                                .eq('id', currentAdminUser.id)
+                                .single();
+
+                            if (profileError || !profile || profile.role !== 'admin') {
+                                throw new Error('Akses ditolak: Hanya admin terverifikasi yang dapat menghapus transaksi.');
+                            }
+
+                            const { error: deleteError } = await supabase
+                                .from('transactions')
+                                .delete()
+                                .eq('id', tx.id);
+
+                            if (deleteError) throw deleteError;
+
+                            showTxMessage('Transaksi berhasil dihapus.', false);
+                            await fetchTransactions(supabase);
+                        } catch (err) {
+                            console.error('Error deleting transaction:', err.message);
+                            showTxMessage('Gagal menghapus transaksi: ' + err.message);
+                        }
+                    });
+                });
+
+            } catch (err) {
+                console.error('Error fetching transactions:', err.message);
+                txLoading.classList.add('hidden');
+                showTxMessage('Gagal memuat data transaksi: ' + err.message);
+            }
+        }
+
+        async function checkUserAndRole(supabase) {
+            try {
+                const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+                if (sessionError) throw sessionError;
+
+                if (!session || !session.user) {
+                    showLoginView();
+                    return;
+                }
+
+                const user = session.user;
+                
+                // Periksa role pengguna melalui tabel profiles
+                const { data: profile, error: profileError } = await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', user.id)
+                    .single();
+
+                if (profileError || !profile || profile.role !== 'admin') {
+                    // Bukan admin, jangan tampilkan dashboard admin
+                    await supabase.auth.signOut();
+                    showLoginView();
+                    if (profile && profile.role !== 'admin') {
+                        showMessage('Akses ditolak. Hanya role admin yang boleh masuk.');
+                    }
+                    return;
+                }
+
+                // Tampilkan dashboard admin
+                adminEmailSpan.textContent = user.email;
+                currentAdminUser = user;
+                loginContainer.classList.add('hidden');
+                dashboardContainer.classList.remove('hidden');
+
+                // Muat kategori dan data transaksi
+                await loadCategories(supabase);
+                await fetchTransactions(supabase);
+            } catch (err) {
+                console.error('Error checking auth/role:', err.message);
+                showLoginView();
+            }
+        }
+
+        function showLoginView() {
+            loginContainer.classList.remove('hidden');
+            dashboardContainer.classList.add('hidden');
+        }
+
+        async function init() {
+            const supabase = await supabasePromise;
+            if (!supabase) {
+                showMessage('Gagal memuat client Supabase.');
+                return;
+            }
+
+            // Periksa sesi saat halaman dimuat
+            await checkUserAndRole(supabase);
+
+            // Handle Login Submit
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideMessage();
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Memproses...';
+
+                try {
+                    const { data, error } = await supabase.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                    if (error) throw error;
+
+                    // Periksa role setelah login
+                    await checkUserAndRole(supabase);
+                } catch (err) {
+                    showMessage(err.message || 'Login gagal. Periksa kembali email dan password.');
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Masuk';
+                }
+            });
+
+            // Handle Logout
+            logoutBtn.addEventListener('click', async () => {
+                try {
+                    const { error } = await supabase.auth.signOut();
+                    if (error) throw error;
+                    document.getElementById('email').value = '';
+                    document.getElementById('password').value = '';
+                    hideMessage();
+                    showLoginView();
+                } catch (err) {
+                    console.error('Logout error:', err.message);
+                }
+            });
+
+            // Handle Toggle Password Visibility
+            const togglePasswordBtn = document.getElementById('toggle-password');
+            const passwordInput = document.getElementById('password');
+            const togglePasswordIcon = document.getElementById('toggle-password-icon');
+
+            if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
+                togglePasswordBtn.addEventListener('click', () => {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    if (type === 'text') {
+                        togglePasswordIcon.className = 'fa-solid fa-eye-slash';
+                    } else {
+                        togglePasswordIcon.className = 'fa-solid fa-eye';
+                    }
+                });
+            }
+
+            // Google Drive Integration Elements & Logic
+            const checkDriveBtn = document.getElementById('check-drive-btn');
+            const driveStatusText = document.getElementById('drive-status-text');
+            const driveResult = document.getElementById('drive-result');
+
+            async function checkGoogleDriveConnection() {
+                if (!checkDriveBtn || checkDriveBtn.disabled) return;
+                checkDriveBtn.disabled = true;
+                const originalText = checkDriveBtn.innerHTML;
+                checkDriveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Memeriksa...';
+                
+                if (driveStatusText) driveStatusText.textContent = 'Memeriksa koneksi...';
+                if (driveResult) {
+                    driveResult.classList.add('hidden');
+                    driveResult.textContent = '';
+                }
+
+                try {
+                    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+                    if (sessionError || !session) {
+                        throw new Error('Sesi tidak ditemukan. Silakan login kembali.');
+                    }
+
+                    const response = await fetch('/api/drive/check', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${session.access_token}`
+                        }
+                    });
+
+                    const contentType = response.headers.get('content-type');
+                    let result;
+                    if (contentType && contentType.includes('application/json')) {
+                        result = await response.json();
+                    } else {
+                        const text = await response.text();
+                        throw new Error(text || `HTTP error! status: ${response.status}`);
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(result.message || result.error || `HTTP error! status: ${response.status}`);
+                    }
+
+                    if (driveStatusText) driveStatusText.textContent = 'Terhubung';
+                    if (driveResult) {
+                        driveResult.className = 'mt-4 p-4 text-sm rounded border bg-emerald-50 border-emerald-200 text-emerald-800';
+                        while (driveResult.firstChild) {
+                            driveResult.removeChild(driveResult.firstChild);
+                        }
+                        const p1 = document.createElement('p');
+                        p1.className = 'font-semibold';
+                        const i1 = document.createElement('i');
+                        i1.className = 'fa-solid fa-circle-check mr-1';
+                        p1.appendChild(i1);
+                        p1.appendChild(document.createTextNode(' Google Drive Terhubung'));
+
+                        const p2 = document.createElement('p');
+                        p2.className = 'text-xs mt-1';
+                        p2.textContent = 'Koneksi folder root dan arsip aktif.';
+
+                        driveResult.appendChild(p1);
+                        driveResult.appendChild(p2);
+                        driveResult.classList.remove('hidden');
+                    }
+
+                } catch (err) {
+                    console.error('Error checking Google Drive:', err);
+                    if (driveStatusText) driveStatusText.textContent = 'Gagal terhubung';
+                    if (driveResult) {
+                        driveResult.className = 'mt-4 p-4 text-sm rounded border bg-red-50 border-red-200 text-red-800';
+                        while (driveResult.firstChild) {
+                            driveResult.removeChild(driveResult.firstChild);
+                        }
+                        const p1 = document.createElement('p');
+                        p1.className = 'font-semibold';
+                        const i1 = document.createElement('i');
+                        i1.className = 'fa-solid fa-circle-xmark mr-1';
+                        p1.appendChild(i1);
+                        p1.appendChild(document.createTextNode(' Gagal Memeriksa Koneksi'));
+
+                        const p2 = document.createElement('p');
+                        p2.className = 'text-xs mt-1';
+                        p2.textContent = err.message || 'Terjadi kesalahan tidak dikenal.';
+
+                        driveResult.appendChild(p1);
+                        driveResult.appendChild(p2);
+                        driveResult.classList.remove('hidden');
+                    }
+                } finally {
+                    checkDriveBtn.disabled = false;
+                    checkDriveBtn.innerHTML = originalText;
+                }
+            }
+
+            if (checkDriveBtn) {
+                checkDriveBtn.addEventListener('click', checkGoogleDriveConnection);
+            }
+            const closeEditModal = () => {
+                editTxModal.classList.add('hidden');
+                editTxForm.reset();
+                editModalMsg.classList.add('hidden');
+            };
+
+            closeEditTxModalBtn.addEventListener('click', closeEditModal);
+            cancelEditTxBtn.addEventListener('click', closeEditModal);
+
+            // Handle Update Transaction Submit
+            editTxForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                editModalMsg.classList.add('hidden');
+
+                if (!currentAdminUser) {
+                    editModalMsg.textContent = 'Akses ditolak. Admin belum terverifikasi.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const txId = editTxIdInput.value;
+                const type = editTxTypeSelect.value;
+                const category_id = editTxCategorySelect.value;
+                const amountVal = editTxAmountInput.value;
+                const transaction_date = editTxDateInput.value;
+                const description = editTxDescriptionInput.value.trim();
+
+                // Validasi jenis, kategori, nominal, dan tanggal
+                if (!type || (type !== 'income' && type !== 'expense')) {
+                    editModalMsg.textContent = 'Jenis transaksi tidak valid.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                if (!category_id) {
+                    editModalMsg.textContent = 'Silakan pilih kategori transaksi.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const amount = parseFloat(amountVal);
+                if (isNaN(amount) || amount <= 0) {
+                    editModalMsg.textContent = 'Nominal transaksi harus lebih besar dari 0.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                if (!transaction_date) {
+                    editModalMsg.textContent = 'Tanggal transaksi wajib diisi.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                // Validasi tanggal sesuai constraint database
+                const selectedDate = new Date(transaction_date + 'T00:00:00');
+                const now = new Date();
+                const todayLocal = new Date(
+                    now.getFullYear(),
+                    now.getMonth(),
+                    now.getDate()
+                );
+                const minimumDate = new Date('2000-01-01T00:00:00');
+
+                if (isNaN(selectedDate.getTime()) ||
+                    selectedDate < minimumDate ||
+                    selectedDate > todayLocal) {
+                    editModalMsg.textContent = 'Tanggal transaksi harus antara 01-01-2000 dan hari ini.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                updateTxBtn.disabled = true;
+                const originalUpdateBtnText = updateTxBtn.innerHTML;
+                updateTxBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Memperbarui...';
+
+                try {
+                    // Verifikasi kembali role admin melalui profiles
+                    const { data: profile, error: profileError } = await supabase
+                        .from('profiles')
+                        .select('role')
+                        .eq('id', currentAdminUser.id)
+                        .single();
+
+                    if (profileError || !profile || profile.role !== 'admin') {
+                        throw new Error('Akses ditolak: Hanya admin terverifikasi yang dapat memperbarui transaksi.');
+                    }
+
+                    // Jalankan Supabase UPDATE pada tabel transactions dengan filter .eq('id', txId)
+                    const { error: updateError } = await supabase
+                        .from('transactions')
+                        .update({
+                            type,
+                            category_id,
+                            amount,
+                            transaction_date,
+                            description: description || null
+                        })
+                        .eq('id', txId);
+
+                    if (updateError) throw updateError;
+
+                    // Setelah berhasil, tutup modal dan jalankan fetchTransactions(supabase)
+                    closeEditModal();
+                    await fetchTransactions(supabase);
+                    showTxMessage('Transaksi berhasil diperbarui.', false);
+
+                } catch (err) {
+                    console.error('Error updating transaction:', err.message);
+                    editModalMsg.textContent = 'Gagal memperbarui transaksi: ' + err.message;
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                } finally {
+                    updateTxBtn.disabled = false;
+                    updateTxBtn.innerHTML = originalUpdateBtnText;
+                }
+            });
+
+            openAddTxModalBtn.addEventListener('click', () => {
+                hideModalMsg();
+                addTxForm.reset();
+                // Set default date to today
+                const today = new Date().toISOString().split('T')[0];
+                txDateInput.value = today;
+                addTxModal.classList.remove('hidden');
+            });
+
+            const closeModal = () => {
+                addTxModal.classList.add('hidden');
+            };
+
+            closeAddTxModalBtn.addEventListener('click', closeModal);
+            cancelAddTxBtn.addEventListener('click', closeModal);
+
+            // Handle Add Transaction Submit
+            addTxForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideModalMsg();
+
+                // Pastikan hanya admin terverifikasi yang dapat menyimpan
+                if (!currentAdminUser) {
+                    showModalMsg('Akses ditolak. Admin belum terverifikasi.');
+                    return;
+                }
+
+                const type = document.getElementById('tx-type').value;
+                const category_id = txCategorySelect.value;
+                const amountVal = document.getElementById('tx-amount').value;
+                const transaction_date = txDateInput.value;
+                const description = document.getElementById('tx-description').value.trim();
+
+                // Validasi kategori
+                if (!category_id) {
+                    showModalMsg('Silakan pilih kategori transaksi.');
+                    return;
+                }
+
+                // Validasi nominal > 0
+                const amount = parseFloat(amountVal);
+                if (isNaN(amount) || amount <= 0) {
+                    showModalMsg('Nominal transaksi harus lebih besar dari 0.');
+                    return;
+                }
+
+                // Validasi jenis
+                if (!type || (type !== 'income' && type !== 'expense')) {
+                    showModalMsg('Jenis transaksi tidak valid.');
+                    return;
+                }
+
+                // Validasi tanggal
+                if (!transaction_date) {
+                    showModalMsg('Tanggal transaksi wajib diisi.');
+                    return;
+                }
+
+                // Cegah submit ganda dengan menonaktifkan tombol Simpan
+                saveTxBtn.disabled = true;
+                const originalBtnText = saveTxBtn.innerHTML;
+                saveTxBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyimpan...';
+
+                try {
+                    // Periksa kembali role admin sebelum insert
+                    const { data: profile, error: profileError } = await supabase
+                        .from('profiles')
+                        .select('role')
+                        .eq('id', currentAdminUser.id)
+                        .single();
+
+                    if (profileError || !profile || profile.role !== 'admin') {
+                        throw new Error('Akses ditolak: Hanya admin terverifikasi yang dapat menambah transaksi.');
+                    }
+
+                    // Insert ke tabel transactions
+                    const { error: insertError } = await supabase
+                        .from('transactions')
+                        .insert([
+                            {
+                                type,
+                                category_id,
+                                amount,
+                                transaction_date,
+                                description: description || null,
+                                created_by: currentAdminUser.id
+                            }
+                        ]);
+
+                    if (insertError) throw insertError;
+
+                    // Setelah berhasil: tutup modal, reset form, panggil fetchTransactions
+                    closeModal();
+                    addTxForm.reset();
+                    await fetchTransactions(supabase);
+
+                } catch (err) {
+                    console.error('Error saving transaction:', err.message);
+                    showModalMsg('Gagal menyimpan transaksi: ' + err.message);
+                } finally {
+                    saveTxBtn.disabled = false;
+                    saveTxBtn.innerHTML = originalBtnText;
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
+
+

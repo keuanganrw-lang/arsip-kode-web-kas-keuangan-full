@@ -1,0 +1,173 @@
+/* Tema Kas RW 08. Dimuat setelah Tailwind; hanya mengubah tampilan, tidak menyentuh logika.
+   Palet : kertas #F3F4F0 | tinta hijau #17332D | kuningan #9C7C34 | pemasukan #2F6A4D | pengeluaran #983B33
+   Huruf : Newsreader (judul & angka), Public Sans (isi) */
+
+:root {
+    --paper: #F3F4F0;
+    --paper-2: #EAECE6;
+    --surface: #FCFCFA;
+    --ink: #17332D;
+    --ink-2: #0F241F;
+    --text: #1E2A27;
+    --muted: #66716D;
+    --rule: #D9DBD3;
+    --brass: #9C7C34;
+    --income: #2F6A4D;
+    --expense: #983B33;
+    --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- huruf ---------- */
+html body h1, html body h2, html body h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: inherit;
+}
+html body .uppercase { text-transform: none; }
+html body .tracking-wider, html body .tracking-tight { letter-spacing: 0; }
+html body .font-extrabold, html body .font-bold { font-weight: 600; }
+html body [id^="stat-"], html body #category-cards-container .text-2xl, html body #category-cards-container .text-xl {
+    font-family: var(--serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+html body [id^="stat-"] { font-size: 1.75rem; line-height: 1.15; }
+
+/* ---------- bentuk: tanpa bayangan, sudut berbeda menurut peran ---------- */
+html body .shadow, html body .shadow-sm, html body .shadow-md,
+html body .shadow-lg, html body .shadow-xl, html body .shadow-inner { box-shadow: none; }
+html body .rounded-2xl, html body .rounded-xl { border-radius: 6px; }
+html body .rounded-lg { border-radius: 4px; }
+
+/* ---------- warna dasar ---------- */
+html body.bg-gray-100 { background: var(--paper); }
+html body .bg-gray-50 { background: var(--paper-2); }
+html body .bg-white { background: var(--surface); }
+html body .border-gray-200, html body .border-gray-300, html body .divide-gray-200 > * + * { border-color: var(--rule); }
+html body .text-gray-800, html body .text-gray-900 { color: var(--text); }
+html body .text-gray-700, html body .text-gray-600 { color: #3F4A47; }
+html body .text-gray-500, html body .text-gray-400 { color: var(--muted); }
+html body .text-blue-600, html body .text-blue-800, html body .hover\:text-blue-800:hover, html body .text-emerald-600 { color: var(--ink); }
+html body .text-green-600, html body .text-green-700, html body .text-green-800 { color: var(--income); }
+html body .text-red-600, html body .text-red-700, html body .text-red-800 { color: var(--expense); }
+html body .text-amber-600, html body .text-amber-800 { color: #7A5F1F; }
+html body .bg-blue-50, html body .bg-emerald-50 { background: #ECEFEB; }
+html body .bg-green-50, html body .bg-green-100 { background: #E9EFEA; }
+html body .bg-red-50, html body .bg-red-100 { background: #F4E9E7; }
+html body .bg-amber-50, html body .bg-amber-100 { background: #F3EEDF; }
+html body .bg-purple-50 { background: #ECEFEB; }
+html body .text-purple-600 { color: var(--ink); }
+
+/* ---------- tombol ---------- */
+html body .bg-blue-600, html body .bg-emerald-600, html body .bg-blue-700 {
+    background: var(--ink);
+    color: #F3F4F0;
+}
+html body .bg-blue-600:hover, html body .bg-emerald-600:hover, html body .hover\:bg-blue-700:hover, html body .hover\:bg-emerald-700:hover {
+    background: var(--ink-2);
+}
+html body button, html body a { transition: background-color .15s, color .15s, border-color .15s; }
+
+/* ---------- isian ---------- */
+html body input, html body select, html body textarea {
+    background: #fff;
+    border-color: #C9CCC3;
+    border-radius: 4px;
+    font-family: var(--sans);
+}
+html body input:focus, html body select:focus, html body textarea:focus {
+    outline: 2px solid var(--brass);
+    outline-offset: 1px;
+    box-shadow: none;
+    border-color: var(--brass);
+}
+html body :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+html body .focus\:outline-none:focus-visible { outline: 2px solid var(--brass); }
+
+/* ---------- header situs ---------- */
+html body header.bg-slate-900 {
+    background: var(--ink);
+    color: #F3F4F0;
+    border-bottom: 3px solid var(--brass);
+}
+html body header h1 { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; letter-spacing: 0; }
+html body header .text-gray-400, html body header .text-gray-300 { color: #AEBBB6; }
+html body header .w-12.h-12 {
+    background: transparent;
+    border: 1px solid var(--brass);
+    color: #D9BF7E;
+    border-radius: 50%;
+}
+html body header .bg-slate-800 {
+    background: transparent;
+    border: 1px solid rgba(243, 244, 240, .22);
+    border-radius: 4px;
+}
+html body header .bg-slate-800:hover { background: rgba(243, 244, 240, .08); }
+
+/* ---------- banner pembuka: teks biasa di atas kertas, bukan kotak gradasi ---------- */
+html body main .bg-gradient-to-r {
+    background: none;
+    color: var(--text);
+    padding: 1.5rem 0 1.75rem;
+    border-radius: 0;
+    border-bottom: 1px solid var(--rule);
+}
+html body main .bg-gradient-to-r span { display: none; }
+html body main .bg-gradient-to-r h2 {
+    font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--ink);
+}
+html body main .bg-gradient-to-r p { color: var(--muted); max-width: 38rem; }
+
+/* ---------- kartu ringkasan: angka sebagai pusat, tanpa ubin ikon ---------- */
+html body main .border-l-4 { border-left-width: 1px; border-left-color: var(--rule); }
+html body main .border-l-4 > .w-12.h-12 { display: none; }
+html body #dashboard-container .w-12.h-12 { display: none; }
+html body main .p-6, html body #dashboard-container .p-6 { padding: 1.25rem 1.5rem; }
+html body main h3 > i, html body #dashboard-container h2 > i { display: none; }
+html body main h3 { font-size: 1.25rem; }
+
+/* ---------- tabel: garis tipis, judul kolom tenang ---------- */
+html body table thead, html body table thead tr { background: var(--paper-2); }
+html body table th {
+    font-family: var(--sans);
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid #C9CCC3;
+}
+html body table td { font-size: .875rem; }
+html body table tbody tr:hover { background: #F6F7F3; }
+html body table .text-right, html body table td:nth-last-child(2) { font-variant-numeric: tabular-nums; }
+
+/* ---------- lencana & modal ---------- */
+html body .rounded-full.bg-green-100, html body .rounded-full.bg-red-100,
+html body .rounded-full.bg-blue-100, html body .rounded-full.bg-amber-100 {
+    border-radius: 3px;
+    font-weight: 600;
+}
+html body .bg-blue-100 { background: #ECEFEB; }
+html body .bg-black.bg-opacity-50, html body .bg-black.bg-opacity-60 { background: rgba(15, 36, 31, .55); }
+html body [id$="-modal"] > div { border: 1px solid var(--rule); }
+
+/* ---------- login admin ---------- */
+html body #auth-card { border: 1px solid var(--rule); padding: 2.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    html body * { transition: none !important; animation-duration: .01ms !important; }
+}

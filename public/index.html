@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transparansi Keuangan Kas RW 08 - Sindurejan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tema -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="theme.css">
+    <!-- Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 text-white shadow-md">
+        <div class="container mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl shadow">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Kas RW 08 Sindurejan</h1>
+                    <p class="text-xs text-gray-400">Portal Transparansi Keuangan Warga</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="bg-slate-800 px-3 py-1.5 rounded-full flex items-center space-x-2 text-xs font-medium">
+                    <span id="connection-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span id="connection-status-text" class="text-gray-300">Menghubungkan...</span>
+                </div>
+                <a href="admin.html" class="bg-slate-800 hover:bg-slate-700 text-gray-300 hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium transition duration-200 flex items-center space-x-1.5 border border-slate-700">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Login Admin</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Error Banner -->
+    <div id="error-banner" class="hidden container mx-auto px-4 mt-4">
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl relative flex items-start space-x-3 shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation text-lg mt-0.5"></i>
+            <div>
+                <strong class="font-bold">Perhatian!</strong>
+                <span id="error-message" class="block sm:inline"> Terjadi kendala saat menghubungkan ke database.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-7xl space-y-8">
+
+        <!-- Banner Info Warga -->
+        <div class="bg-gradient-to-r from-blue-700 to-indigo-800 rounded-2xl shadow-lg p-6 sm:p-8 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="space-y-2 max-w-2xl">
+                <span class="bg-blue-600 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Transparansi Warga</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold">Laporan Keuangan Kas RW 08 Sindurejan</h2>
+                <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+                    Pemasukan dan pengeluaran kas warga RW 08, terbuka untuk semua warga.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Ringkasan Saldo Per Kategori -->
+        <div class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center space-x-2">
+                    <i class="fa-solid fa-wallet text-blue-600"></i>
+                    <span>Saldo Kas Per Kategori</span>
+                </h3>
+                <span class="text-xs text-gray-500 font-medium">Dihitung otomatis dari seluruh transaksi</span>
+            </div>
+            <div id="category-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Loading State Kategori -->
+                <div id="category-cards-loading" class="col-span-full bg-white p-6 rounded-xl border border-gray-200 text-center text-gray-500 shadow-sm">
+                    <i class="fa-solid fa-spinner fa-spin mr-2 text-blue-600"></i> Memuat saldo kategori...
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 Kartu Statistik -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+
+
+            <!-- Pemasukan -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between border-l-4 border-l-green-600">
+                <div>
+                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Pemasukan</p>
+                    <p id="stat-income" class="text-xl sm:text-2xl font-bold text-green-600 mt-1">Rp 0</p>
+                </div>
+                <div class="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+            </div>
+
+            <!-- Pengeluaran -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between border-l-4 border-l-red-600">
+                <div>
+                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Pengeluaran</p>
+                    <p id="stat-expense" class="text-xl sm:text-2xl font-bold text-red-600 mt-1">Rp 0</p>
+                </div>
+                <div class="w-12 h-12 bg-red-50 text-red-600 rounded-xl flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-arrow-trend-down"></i>
+                </div>
+            </div>
+
+            <!-- Jumlah Transaksi -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between border-l-4 border-l-purple-600">
+                <div>
+                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Jumlah Transaksi</p>
+                    <p id="stat-count" class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">0</p>
+                </div>
+                <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & Search Section -->
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <h3 class="text-base font-bold text-gray-800 flex items-center space-x-2">
+                    <i class="fa-solid fa-filter text-blue-600"></i>
+                    <span>Filter & Pencarian Laporan</span>
+                </h3>
+                <button id="reset-filters" class="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center space-x-1 focus:outline-none">
+                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                    <span>Reset Filter</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Filter Jenis -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1.5" for="filter-type">Jenis Transaksi</label>
+                    <select id="filter-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Semua Jenis</option>
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
+
+                <!-- Filter Kategori -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1.5" for="filter-category">Kategori</label>
+                    <select id="filter-category" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Semua Kategori</option>
+                    </select>
+                </div>
+
+                <!-- Filter Periode (Bulan & Tahun) -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1.5" for="filter-period">Periode (Bulan)</label>
+                    <input type="month" id="filter-period" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
+
+                <!-- Search Keterangan -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1.5" for="search-desc">Cari Keterangan</label>
+                    <div class="relative">
+                        <input type="text" id="search-desc" placeholder="Cth: Iuran, Sampah..." class="w-full px-3 py-2 pl-9 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Table Section -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-gray-800">Daftar Transaksi Kas</h3>
+                    <p id="transaction-count" class="text-xs text-gray-500 mt-0.5">Memuat data transaksi...</p>
+                </div>
+                <div class="text-xs text-gray-500 bg-white px-3 py-1.5 rounded-lg border border-gray-200">
+                    <i class="fa-solid fa-shield-halved text-green-600 mr-1"></i> Data Terverifikasi Real-Time
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Jenis</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Kategori</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Keterangan</th>
+                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-tbody" class="bg-white divide-y divide-gray-200">
+                        <!-- Loaded via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Loading State -->
+            <div id="table-loading" class="text-center py-12 text-gray-500 hidden">
+                <i class="fa-solid fa-spinner fa-spin mr-2 text-blue-600 text-lg"></i> Memuat data transaksi...
+            </div>
+
+            <!-- Empty State -->
+            <div id="table-empty" class="text-center py-12 text-gray-500 hidden">
+                <i class="fa-solid fa-folder-open text-3xl mb-2 text-gray-400"></i>
+                <p class="text-sm font-medium">Tidak ada transaksi yang sesuai dengan filter.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-gray-400 py-8 border-t border-slate-800 mt-auto">
+        <div class="container mx-auto px-4 max-w-7xl flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+            <div>
+                <p class="text-white font-semibold text-sm">Kas RW 08 Sindurejan</p>
+                <p class="text-xs text-gray-400 mt-1">Portal Transparansi Keuangan Warga Berbasis Sistem Terintegrasi</p>
+            </div>
+            <div class="flex flex-col items-center md:items-end space-y-1">
+                <span class="bg-blue-900 text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-700">KKN.III.A.2</span>
+                <p class="text-xs text-gray-400">Sindurejan RW 08 &copy; 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App JavaScript -->
+    <script type="module">
+        import { supabasePromise } from './supabaseClient.js';
+
+        // State aplikasi publik
+        let allTransactions = [];
+        let allCategories = [];
+
+        // DOM Elements
+        const connectionDot = document.getElementById('connection-status-dot');
+        const connectionText = document.getElementById('connection-status-text');
+        const errorBanner = document.getElementById('error-banner');
+        const errorMessage = document.getElementById('error-message');
+
+        const totalIncomeEl = document.getElementById('stat-income');
+        const totalExpenseEl = document.getElementById('stat-expense');
+        const statCountEl = document.getElementById('stat-count');
+
+        const filterTypeEl = document.getElementById('filter-type');
+        const filterCategoryEl = document.getElementById('filter-category');
+        const filterPeriodEl = document.getElementById('filter-period');
+        const searchDescEl = document.getElementById('search-desc');
+        const resetFiltersBtn = document.getElementById('reset-filters');
+
+        const transactionTbody = document.getElementById('transaction-tbody');
+        const transactionCountEl = document.getElementById('transaction-count');
+        const tableLoading = document.getElementById('table-loading');
+        const tableEmpty = document.getElementById('table-empty');
+        const categoryCardsContainer = document.getElementById('category-cards-container');
+
+        function formatRupiah(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function setConnectionStatus(status, message = '') {
+            connectionDot.className = 'w-2.5 h-2.5 rounded-full';
+            if (status === 'connected') {
+                connectionDot.classList.add('bg-green-500');
+                connectionText.textContent = 'Terhubung ke Database';
+                errorBanner.classList.add('hidden');
+            } else if (status === 'error') {
+                connectionDot.classList.add('bg-red-500');
+                connectionText.textContent = 'Koneksi Gagal';
+                errorBanner.classList.remove('hidden');
+                if (message) {
+                    errorMessage.textContent = ' ' + message;
+                }
+            } else {
+                connectionDot.classList.add('bg-amber-500');
+                connectionText.textContent = 'Menghubungkan...';
+            }
+        }
+
+        async function loadCategories(supabase) {
+            try {
+                const { data, error } = await supabase
+                    .from('categories')
+                    .select('id, name')
+                    .order('name', { ascending: true });
+
+                if (error) throw error;
+
+                allCategories = data || [];
+                filterCategoryEl.innerHTML = '<option value="">Semua Kategori</option>';
+                allCategories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.name;
+                    filterCategoryEl.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Gagal memuat kategori:', err.message);
+                categoryCardsContainer.innerHTML = `
+                    <div class="col-span-full bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-center text-sm">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal memuat daftar kategori.
+                    </div>
+                `;
+            }
+        }
+
+        async function loadTransactions(supabase) {
+            tableLoading.classList.remove('hidden');
+            tableEmpty.classList.add('hidden');
+            transactionTbody.innerHTML = '';
+
+            try {
+                const { data, error } = await supabase
+                    .from('transactions')
+                    .select(`
+                        id,
+                        amount,
+                        type,
+                        description,
+                        transaction_date,
+                        category_id,
+                        categories (
+                            id,
+                            name
+                        )
+                    `)
+                    .order('transaction_date', { ascending: false })
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                allTransactions = data || [];
+                setConnectionStatus('connected');
+                tableLoading.classList.add('hidden');
+                renderDashboard();
+                renderCategoryCards();
+            } catch (err) {
+                console.error('Gagal memuat transaksi:', err.message);
+                tableLoading.classList.add('hidden');
+                setConnectionStatus('error', 'Tidak dapat mengambil data transaksi: ' + err.message);
+                transactionTbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-red-600 font-medium">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal memuat data dari database. Silakan coba beberapa saat lagi.
+                        </td>
+                    </tr>
+                `;
+                categoryCardsContainer.innerHTML = `
+                    <div class="col-span-full bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-center text-sm">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal memuat saldo kategori karena data transaksi gagal dimuat.
+                    </div>
+                `;
+            }
+        }
+
+        function updateSummary(transactionsToCalc) {
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            transactionsToCalc.forEach(tx => {
+                const amount = Number(tx.amount) || 0;
+                if (tx.type === 'income') {
+                    totalIncome += amount;
+                } else if (tx.type === 'expense') {
+                    totalExpense += amount;
+                }
+            });
+
+            totalIncomeEl.textContent = formatRupiah(totalIncome);
+            totalExpenseEl.textContent = formatRupiah(totalExpense);
+        }
+
+        function renderCategoryCards() {
+            if (!categoryCardsContainer) return;
+
+            if (!allCategories || allCategories.length === 0) {
+                categoryCardsContainer.innerHTML = `
+                    <div class="col-span-full bg-white p-6 rounded-xl border border-gray-200 text-center text-gray-500 shadow-sm">
+                        <i class="fa-solid fa-folder-open text-2xl mb-1 text-gray-400"></i>
+                        <p class="text-sm">Belum ada kategori yang tersedia.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Hitung saldo dari SELURUH transaksi (allTransactions) sesuai ketentuan 7
+            const categoryStats = {};
+            allCategories.forEach(cat => {
+                categoryStats[cat.id] = {
+                    id: cat.id,
+                    name: cat.name,
+                    income: 0,
+                    expense: 0,
+                    saldo: 0,
+                    count: 0,
+                    hasTransactions: false
+                };
+            });
+
+            allTransactions.forEach(tx => {
+                const catId = tx.category_id;
+                const amount = Number(tx.amount) || 0;
+
+                // Jika kategori transaksi ada di daftar kategori atau mungkin sudah diarsipkan tapi punya histori
+                if (!categoryStats[catId] && tx.categories) {
+                    categoryStats[catId] = {
+                        id: tx.categories.id,
+                        name: tx.categories.name,
+                        income: 0,
+                        expense: 0,
+                        saldo: 0,
+                        count: 0,
+                        hasTransactions: false
+                    };
+                }
+
+                if (categoryStats[catId]) {
+                    categoryStats[catId].hasTransactions = true;
+                    categoryStats[catId].count++;
+                    if (tx.type === 'income') {
+                        categoryStats[catId].income += amount;
+                    } else if (tx.type === 'expense') {
+                        categoryStats[catId].expense += amount;
+                    }
+                }
+            });
+
+            // Hitung saldo akhir per kategori: total pemasukan - total pengeluaran (ketentuan 2)
+            Object.values(categoryStats).forEach(stat => {
+                stat.saldo = stat.income - stat.expense;
+            });
+
+            // Urutkan kategori berdasarkan nama secara alfabetis atau sesuai allCategories
+            const sortedStats = Object.values(categoryStats).sort((a, b) => a.name.localeCompare(b.name));
+
+            categoryCardsContainer.innerHTML = '';
+            sortedStats.forEach(cat => {
+                const isPositive = cat.saldo >= 0;
+                const saldoColorClass = isPositive ? 'text-gray-900' : 'text-red-600';
+                const borderLeftColor = isPositive ? 'border-l-blue-600' : 'border-l-red-500';
+
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between border-l-4 ${borderLeftColor} hover:shadow-md transition duration-200`;
+
+                const topDiv = document.createElement('div');
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'flex justify-between items-start gap-2 mb-2';
+
+                const h4 = document.createElement('h4');
+                h4.className = 'font-bold text-gray-800 text-base line-clamp-1';
+                h4.title = cat.name;
+                h4.textContent = cat.name;
+
+                const countSpan = document.createElement('span');
+                countSpan.className = 'bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap';
+                countSpan.textContent = `${cat.count} trx`;
+
+                headerDiv.appendChild(h4);
+                headerDiv.appendChild(countSpan);
+
+                const titleP = document.createElement('p');
+                titleP.className = 'text-xs text-gray-500 uppercase tracking-wider font-semibold';
+                titleP.textContent = 'Saldo Kategori';
+
+                const saldoP = document.createElement('p');
+                saldoP.className = `text-xl font-black ${saldoColorClass} mt-0.5`;
+                saldoP.textContent = formatRupiah(cat.saldo);
+
+                topDiv.appendChild(headerDiv);
+                topDiv.appendChild(titleP);
+                topDiv.appendChild(saldoP);
+
+                const bottomDiv = document.createElement('div');
+                bottomDiv.className = 'mt-4 pt-3 border-t border-gray-100 grid grid-cols-2 gap-2 text-xs';
+
+                const incomeDiv = document.createElement('div');
+                const incomeLabel = document.createElement('span');
+                incomeLabel.className = 'text-gray-400 block';
+                incomeLabel.textContent = 'Pemasukan';
+                const incomeVal = document.createElement('span');
+                incomeVal.className = 'font-semibold text-green-600';
+                incomeVal.textContent = `+${formatRupiah(cat.income)}`;
+                incomeDiv.appendChild(incomeLabel);
+                incomeDiv.appendChild(incomeVal);
+
+                const expenseDiv = document.createElement('div');
+                const expenseLabel = document.createElement('span');
+                expenseLabel.className = 'text-gray-400 block';
+                expenseLabel.textContent = 'Pengeluaran';
+                const expenseVal = document.createElement('span');
+                expenseVal.className = 'font-semibold text-red-600';
+                expenseVal.textContent = `-${formatRupiah(cat.expense)}`;
+                expenseDiv.appendChild(expenseLabel);
+                expenseDiv.appendChild(expenseVal);
+
+                bottomDiv.appendChild(incomeDiv);
+                bottomDiv.appendChild(expenseDiv);
+
+                cardDiv.appendChild(topDiv);
+                cardDiv.appendChild(bottomDiv);
+
+                categoryCardsContainer.appendChild(cardDiv);
+            });
+        }
+
+        function getFilteredTransactions() {
+            const selectedType = filterTypeEl.value;
+            const selectedCategory = filterCategoryEl.value;
+            const selectedPeriod = filterPeriodEl.value; // YYYY-MM
+            const searchText = searchDescEl.value.toLowerCase().trim();
+
+            return allTransactions.filter(tx => {
+                if (selectedType && tx.type !== selectedType) return false;
+                if (selectedCategory && tx.category_id !== selectedCategory) return false;
+                if (selectedPeriod && tx.transaction_date) {
+                    const txPeriod = tx.transaction_date.substring(0, 7);
+                    if (txPeriod !== selectedPeriod) return false;
+                }
+                if (searchText) {
+                    const desc = (tx.description || '').toLowerCase();
+                    const catName = (tx.categories?.name || '').toLowerCase();
+                    if (!desc.includes(searchText) && !catName.includes(searchText)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderDashboard() {
+            const filtered = getFilteredTransactions();
+
+            // Update summary berdasarkan filter aktif
+            updateSummary(filtered);
+
+            // Update statistik jumlah transaksi
+            statCountEl.textContent = filtered.length.toLocaleString('id-ID');
+            transactionCountEl.textContent = `Menampilkan ${filtered.length} dari ${allTransactions.length} transaksi`;
+
+            transactionTbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tableEmpty.classList.remove('hidden');
+                return;
+            }
+
+            tableEmpty.classList.add('hidden');
+
+            filtered.forEach(tx => {
+                const tr = document.createElement('tr');
+
+                // Format Date
+                const dateObj = new Date(tx.transaction_date);
+                const formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : tx.transaction_date;
+
+                const isIncome = tx.type === 'income';
+                const typeBadgeClass = isIncome ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                const typeText = isIncome ? 'Pemasukan' : 'Pengeluaran';
+
+                const amountClass = isIncome ? 'text-green-600 font-semibold' : 'text-gray-900 font-semibold';
+                const amountPrefix = isIncome ? '+ ' : '- ';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formattedDate}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${typeBadgeClass}">
+                            ${typeText}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${tx.categories ? tx.categories.name : '-'}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">${tx.description || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-right ${amountClass}">${amountPrefix}${formatRupiah(tx.amount)}</td>
+                `;
+                transactionTbody.appendChild(tr);
+            });
+        }
+
+        async function init() {
+            const supabase = await supabasePromise;
+            if (!supabase) {
+                setConnectionStatus('error', 'Gagal memuat client Supabase.');
+                return;
+            }
+
+            await loadCategories(supabase);
+            await loadTransactions(supabase);
+
+            // Event Listeners untuk Filter
+            filterTypeEl.addEventListener('change', renderDashboard);
+            filterCategoryEl.addEventListener('change', renderDashboard);
+            filterPeriodEl.addEventListener('change', renderDashboard);
+            searchDescEl.addEventListener('input', renderDashboard);
+
+            resetFiltersBtn.addEventListener('click', () => {
+                filterTypeEl.value = '';
+                filterCategoryEl.value = '';
+                filterPeriodEl.value = '';
+                searchDescEl.value = '';
+                renderDashboard();
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>

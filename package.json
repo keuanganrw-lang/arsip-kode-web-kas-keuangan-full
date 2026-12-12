@@ -1,0 +1,17 @@
+{
+  "name": "kas-rw08",
+  "version": "1.0.0",
+  "description": "Aplikasi Kas RW 08",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/nota.test.js && node api/drive/testSecurity.js && node test/report.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "googleapis": "^191.0.0",
+    "pdfkit": "^0.21.0",
+    "serve": "^14.2.1"
+  }
+}
