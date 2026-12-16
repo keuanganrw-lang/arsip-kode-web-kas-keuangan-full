@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="theme.css">
     <!-- Supabase JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Encoder QR lokal (MIT) -->
+    <script src="vendor/qrcode.js"></script>
 </head>
 <body class="bg-gray-100 min-h-screen">
 
@@ -39,7 +41,7 @@
                     <div class="relative">
                         <input type="password" id="password" required 
                                class="w-full px-3 py-2 pr-10 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                               placeholder="••••••••">
+                               placeholder="Masukkan password">
                         <button type="button" id="toggle-password" aria-label="Tampilkan atau sembunyikan password"
                                 class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
                             <i id="toggle-password-icon" class="fa-solid fa-eye"></i>
@@ -51,23 +53,50 @@
                     Masuk
                 </button>
             </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
         </div>
     </div>
 
-    <!-- Admin Dashboard Container (Hidden by default, max-w-7xl responsive) -->
-    <div id="dashboard-container" class="hidden container mx-auto px-4 py-8 max-w-7xl">
-        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-md">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-gray-200">
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Dashboard Admin Kas RW 08</h1>
-                    <p class="text-gray-600 mt-1">Selamat datang, <span id="admin-email" class="font-semibold text-gray-800"></span></p>
-                    <span class="inline-block mt-2 px-3 py-1 bg-green-100 text-green-700 font-medium text-xs rounded-full">Role: Admin Terverifikasi</span>
-                </div>
-                <button id="logout-btn" 
-                        class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200 flex items-center text-sm">
-                    <i class="fa-solid fa-right-from-bracket mr-2"></i> Logout
-                </button>
+    <!-- Dashboard Admin: sidebar + area konten (tersembunyi sampai admin login) -->
+    <div id="dashboard-container" class="hidden">
+        <aside id="admin-sidebar" class="admin-sidebar" aria-label="Menu admin">
+            <div class="admin-brand">
+                <div class="brand-mark"><i class="fa-solid fa-wallet"></i></div>
+                <div><strong>Kas RW 08</strong><span>Panel Admin Sindurejan</span></div>
             </div>
+            <nav class="admin-nav" aria-label="Menu admin">
+                <a href="#dashboard" data-nav="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                <a href="#kategori" data-nav="kategori"><i class="fa-solid fa-tags"></i> Kategori</a>
+                <a href="#transaksi" data-nav="transaksi"><i class="fa-solid fa-receipt"></i> Transaksi &amp; Nota</a>
+                <a href="#laporan" data-nav="laporan"><i class="fa-solid fa-file-pdf"></i> Laporan PDF</a>
+                <a href="#informasi" data-nav="informasi"><i class="fa-solid fa-bullhorn"></i> Papan Informasi Warga</a>
+                <a href="#drive" data-nav="drive"><i class="fa-brands fa-google-drive"></i> Google Drive &amp; QR Code</a>
+                <a href="#docs" data-nav="docs"><i class="fa-solid fa-book"></i> Dokumentasi Website</a>
+            </nav>
+            <div class="admin-side-foot">
+                <a href="index.html" class="side-link"><i class="fa-solid fa-globe"></i> Lihat Halaman Publik</a>
+                <button id="logout-btn" type="button" class="side-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                <p class="kkn">KKN.III.A.2<br>Sindurejan RW 08 &copy; 2026</p>
+            </div>
+        </aside>
+        <div id="sidebar-backdrop" class="admin-backdrop hidden"></div>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button id="sidebar-open" type="button" class="btn btn-secondary" aria-label="Buka menu" aria-controls="admin-sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <h1 id="view-title">Dashboard</h1>
+                <span class="who" title="Admin yang login"><i class="fa-solid fa-user-shield"></i> <span id="admin-email"></span></span>
+            </header>
+            <div class="admin-content">
+
+            <section data-view="dashboard" aria-label="Dashboard">
+            <span class="inline-block mb-4 px-3 py-1 bg-green-100 text-green-700 font-medium text-xs rounded-full">Role: Admin Terverifikasi</span>
 
             <!-- 4 Kartu Statistik -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
@@ -135,13 +164,16 @@
                 </div>
             </div>
 
+            </section>
+
+            <section data-view="laporan" class="hidden" aria-label="Laporan PDF">
             <!-- Laporan PDF: 1 bulan + 1 tahun + 1 kategori = 1 file -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
                 <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
                     <h2 class="text-lg font-bold text-gray-800">Laporan PDF</h2>
                 </div>
                 <div class="p-6">
-                    <div class="flex flex-wrap items-end gap-3">
+                    <div class="form-row">
                         <div>
                             <label class="block text-gray-700 text-sm mb-1" for="report-month">Bulan</label>
                             <select id="report-month" class="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"></select>
@@ -154,12 +186,15 @@
                             <label class="block text-gray-700 text-sm mb-1" for="report-category">Kategori</label>
                             <select id="report-category" class="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"></select>
                         </div>
-                        <button id="report-generate-btn" type="button" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-2 px-4 rounded-lg text-sm">Generate / Update PDF</button>
+                        <button id="report-generate-btn" type="button" class="btn btn-primary">Generate / Update PDF</button>
                     </div>
                     <p id="report-result" class="hidden mt-3 text-sm"></p>
                 </div>
             </div>
 
+            </section>
+
+            <section data-view="kategori" class="hidden" aria-label="Kategori">
             <!-- Categories Management Section -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
                 <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -175,8 +210,8 @@
                 <!-- Status Message for Categories -->
                 <div id="category-message" class="hidden p-4 text-sm m-4 rounded"></div>
 
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
+                <div class="table-wrap">
+                    <table class="kas-table min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kategori</th>
@@ -203,6 +238,9 @@
                 </div>
             </div>
 
+            </section>
+
+            <section data-view="transaksi" class="hidden" aria-label="Transaksi">
             <!-- Transactions Section -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
                 <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -218,8 +256,8 @@
                 <!-- Status Messages for Transactions -->
                 <div id="tx-message" class="hidden p-4 text-sm m-4 rounded"></div>
 
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
+                <div class="table-wrap">
+                    <table class="kas-table min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
@@ -246,6 +284,88 @@
                     <i class="fa-solid fa-folder-open text-3xl mb-2 text-gray-400"></i>
                     <p>Belum ada data transaksi.</p>
                 </div>
+            </div>
+            </section>
+
+            <!-- ===== Google Drive & QR Code ===== -->
+            <section data-view="drive" class="hidden" aria-label="Google Drive dan QR Code">
+                <div class="admin-card view-card">
+                    <div class="admin-card-head"><h2 class="text-lg font-bold text-gray-800">Arsip Google Drive RW 08</h2></div>
+                    <div class="admin-card-body space-y-4">
+                        <p class="text-sm text-gray-700">Folder arsip ini terbuka untuk warga lewat menu <strong>Arsip Google Drive</strong> di halaman publik. Tidak ada data Drive yang disalin ke database.</p>
+                        <div class="btn-row" style="max-width: 32rem;">
+                            <a id="admin-open-drive" class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="#"><i class="fa-brands fa-google-drive"></i> Buka Google Drive</a>
+                            <a href="drive.html" class="btn btn-secondary" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Lihat Halaman Warga</a>
+                        </div>
+                        <div class="note-box">
+                            <strong>Agar warga bisa membuka:</strong> pemilik folder mengatur <em>General access</em> menjadi
+                            <strong>Anyone with the link - Viewer</strong>. Situs ini tidak melewati login Google dan tidak memakai kredensial Drive admin untuk arsip ini.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card view-card">
+                    <div class="admin-card-head"><h2 class="text-lg font-bold text-gray-800">QR Code Arsip Digital</h2></div>
+                    <div class="admin-card-body">
+                        <div class="qr-grid">
+                            <div class="qr-poster"><canvas id="qr-canvas" width="1080" height="1380" role="img" aria-label="QR Code arsip digital Kas RW 08"></canvas></div>
+                            <div class="space-y-4">
+                                <p class="text-sm text-gray-700">QR Code mengarah langsung ke folder Google Drive RW 08. Tempel di papan pengumuman agar warga cukup memindainya dari HP.</p>
+                                <div>
+                                    <p class="text-xs font-semibold text-gray-600 mb-1">Tautan di dalam QR Code</p>
+                                    <a id="qr-url" class="text-sm break-all underline" target="_blank" rel="noopener noreferrer" href="#"></a>
+                                </div>
+                                <div class="btn-row">
+                                    <button id="qr-download" type="button" class="btn btn-primary"><i class="fa-solid fa-download"></i> Download QR Code (PNG)</button>
+                                    <button id="qr-print" type="button" class="btn btn-secondary"><i class="fa-solid fa-print"></i> Cetak QR Code</button>
+                                </div>
+                                <p id="qr-status" class="text-sm hidden" role="status"></p>
+                                <p class="text-xs text-gray-500">Saat dicetak, gunakan ukuran minimal 5 x 5 cm dan kertas putih agar mudah dipindai.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Papan Informasi Warga ===== -->
+            <section data-view="informasi" class="hidden space-y-4" aria-label="Papan Informasi Warga">
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h2 id="info-form-title" class="text-lg font-bold text-gray-800">Tambah informasi</h2>
+                    </div>
+                    <form id="info-form" class="admin-card-body space-y-3" novalidate>
+                        <label class="info-field">Judul<input type="text" id="info-title" maxlength="150" required></label>
+                        <label class="info-field">Kategori<select id="info-category" required><option value="">Pilih kategori</option></select></label>
+                        <label class="info-field">Isi informasi<textarea id="info-body" rows="5" maxlength="3000" required></textarea></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="info-field">Tanggal (opsional)<input type="date" id="info-date"></label>
+                            <label class="info-field">Pukul Mulai (opsional)<input type="text" id="info-start" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Contoh: 19:30"></label>
+                            <label class="info-field">Pukul Selesai (opsional)<input type="text" id="info-end" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Contoh: 21:00"></label>
+                        </div>
+                        <label class="info-field">Tempat (Opsional)<input type="text" id="info-place" maxlength="150" placeholder="Contoh: Balai RW 08"></label>
+                        <p id="info-message" class="hidden text-sm" role="status"></p>
+                        <div class="info-buttons">
+                            <button type="submit" id="info-save" class="btn btn-primary">Simpan informasi</button>
+                            <button type="button" id="info-reset" class="btn btn-reset">Reset</button>
+                            <button type="button" id="info-cancel" class="btn btn-secondary hidden">Batal edit</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="info-admin-list" class="info-list"></div>
+            </section>
+
+            <!-- ===== Dokumentasi Website (isi dimuat dari server setelah login admin) ===== -->
+            <section data-view="docs" class="hidden" aria-label="Dokumentasi Website">
+                <div class="admin-card view-card">
+                    <div class="admin-card-head">
+                        <h2 class="text-lg font-bold text-gray-800">Cara Pembuatan &amp; Pengelolaan Website Kas RW 08</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Dokumentasi internal, hanya untuk admin. Tidak memuat password, API key, atau token.</p>
+                    </div>
+                </div>
+                <p id="docs-status" class="text-sm text-gray-600 py-6 text-center" role="status">Memuat dokumentasi...</p>
+                <div id="docs-content" class="doc-layout"></div>
+            </section>
+
             </div>
         </div>
     </div>
@@ -281,6 +401,13 @@
                     </button>
                 </div>
             </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
         </div>
     </div>
 
@@ -316,6 +443,13 @@
                     </button>
                 </div>
             </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
         </div>
     </div>
 
@@ -386,6 +520,13 @@
                     </button>
                 </div>
             </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
         </div>
     </div>
 
@@ -467,6 +608,13 @@
                     </button>
                 </div>
             </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
         </div>
     </div>
 
@@ -489,9 +637,14 @@
         </div>
     </div>
 
+    <!-- Area cetak QR (hanya tampil saat mencetak) -->
+    <div id="qr-print-area"><img id="qr-print-img" alt="QR Code Arsip Digital Kas RW 08"></div>
+
     <!-- Script Utama -->
     <script type="module">
         import { supabasePromise } from './supabaseClient.js';
+        import { DRIVE_FOLDER_URL } from './drive-config.js';
+        import { TABLE, COL, CATEGORIES, fetchAnnouncements, buildPayload, createCard, normalizeTime } from './announcements.js';
 
         const loginForm = document.getElementById('login-form');
         const loginContainer = document.getElementById('login-container');
@@ -549,6 +702,7 @@
         const editTxCategorySelect = document.getElementById('edit-tx-category');
         const editTxAmountInput = document.getElementById('edit-tx-amount');
         const editTxDateInput = document.getElementById('edit-tx-date');
+        editTxDateInput.max = getLocalDateString();
 
         // --- NOTA (bukti transaksi) HELPERS ---
         const NOTA_MAX_BYTES = 4 * 1024 * 1024;
@@ -756,7 +910,7 @@
             return `${year}-${month}-${day}`;
         }
 
-        editTxDateInput.max = getLocalDateString();
+
         const editTxDescriptionInput = document.getElementById('edit-tx-description');
         const openAddTxModalBtn = document.getElementById('open-add-tx-modal');
         const closeAddTxModalBtn = document.getElementById('close-add-tx-modal');
@@ -826,6 +980,10 @@
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
         function updateStatistics(transactions) {
             let totalIncome = 0;
             let totalExpense = 0;
@@ -879,14 +1037,14 @@
                         const statusText = isActive ? 'Aktif' : 'Arsip';
 
                         tr.innerHTML = `
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 category-name-cell"></td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <td data-label="Nama Kategori" class="font-medium category-name-cell"></td>
+                            <td data-label="Status">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusBadgeClass}">
                                     ${statusText}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formattedDate}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                            <td data-label="Dibuat Pada">${formattedDate}</td>
+                            <td data-label="Aksi" class="cell-actions">
                                 <button class="edit-cat-btn text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition duration-200" title="Ubah Nama Kategori" data-id="${cat.id}">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
@@ -1098,6 +1256,7 @@
 
                     // Type Badge
                     const isIncome = tx.type === 'income';
+                    tr.className = isIncome ? 'tx-income' : 'tx-expense';
                     const typeBadgeClass = isIncome ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
                     const typeText = isIncome ? 'Pemasukan' : 'Pengeluaran';
 
@@ -1109,16 +1268,16 @@
                     const categoryArchived = tx.categories && tx.categories.is_active === false;
 
                     tr.innerHTML = `
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formattedDate}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <td data-label="Tanggal">${formattedDate}</td>
+                        <td data-label="Jenis">
                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${typeBadgeClass}">
                                 ${typeText}
                             </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 category-cell"></td>
-                        <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">${tx.description || '-'}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right ${amountClass}">${amountPrefix}${formatRupiah(tx.amount)}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                        <td data-label="Kategori" class="category-cell"></td>
+                        <td data-label="Keterangan" class="cell-desc">${escapeHtml(tx.description || '-')}</td>
+                        <td data-label="Nominal" class="cell-amount">${amountPrefix}${formatRupiah(tx.amount)}</td>
+                        <td data-label="Aksi" class="cell-actions">
                             ${tx.nota_drive_file_id ? `<button class="nota-btn text-emerald-600 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-lg transition duration-200" title="Lihat Nota" data-id="${tx.id}">
                                 <i class="fa-solid fa-receipt"></i>
                             </button>` : ''}
@@ -1231,6 +1390,7 @@
                                 throw new Error('Akses ditolak: Hanya admin terverifikasi yang dapat menghapus transaksi.');
                             }
 
+                            // Hapus transaksi terlebih dahulu.
                             const { error: deleteError } = await supabase
                                 .from('transactions')
                                 .delete()
@@ -1238,11 +1398,19 @@
 
                             if (deleteError) throw deleteError;
 
-                            // Hapus file nota di Drive agar tidak menjadi file yatim (gagal tidak membatalkan penghapusan transaksi)
+                            // Bersihkan nota di Google Drive setelah transaksi berhasil dihapus.
                             let notaWarning = '';
                             if (tx.nota_drive_file_id) {
                                 try {
-                                    await notaJson(await notaRequest(supabase, 'DELETE', { file_id: tx.nota_drive_file_id }));
+                                    const notaBody = await notaJson(
+                                        await notaRequest(supabase, 'DELETE', {
+                                            file_id: tx.nota_drive_file_id
+                                        })
+                                    );
+
+                                    if (notaBody.warning) {
+                                        notaWarning = ' ' + notaBody.warning;
+                                    }
                                 } catch (notaErr) {
                                     console.error('Gagal membersihkan nota:', notaErr.message);
                                     notaWarning = ' Namun file nota di Google Drive gagal dibersihkan.';
@@ -1299,6 +1467,7 @@
                 currentAdminUser = user;
                 loginContainer.classList.add('hidden');
                 dashboardContainer.classList.remove('hidden');
+                showView(location.hash.slice(1));
 
                 // Muat kategori dan data transaksi
                 await loadCategories(supabase);
@@ -1313,6 +1482,453 @@
             loginContainer.classList.remove('hidden');
             dashboardContainer.classList.add('hidden');
         }
+
+        // ---------- Sidebar & tampilan (view) ----------
+        const VIEW_TITLES = {
+            dashboard: 'Dashboard', kategori: 'Kategori', transaksi: 'Transaksi & Nota',
+            laporan: 'Laporan PDF', informasi: 'Papan Informasi Warga', drive: 'Google Drive & QR Code', docs: 'Dokumentasi Website'
+        };
+        const adminSidebar = document.getElementById('admin-sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        const sidebarOpenBtn = document.getElementById('sidebar-open');
+        const viewTitleEl = document.getElementById('view-title');
+
+        function openSidebar() {
+            adminSidebar.classList.add('is-open');
+            sidebarBackdrop.classList.remove('hidden');
+            sidebarOpenBtn.setAttribute('aria-expanded', 'true');
+        }
+        function closeSidebar() {
+            adminSidebar.classList.remove('is-open');
+            sidebarBackdrop.classList.add('hidden');
+            sidebarOpenBtn.setAttribute('aria-expanded', 'false');
+        }
+        sidebarOpenBtn.addEventListener('click', openSidebar);
+        sidebarBackdrop.addEventListener('click', closeSidebar);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+        document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', closeSidebar));
+
+        function showView(name) {
+            if (!VIEW_TITLES[name]) name = 'dashboard';
+            document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('hidden', el.dataset.view !== name));
+            document.querySelectorAll('[data-nav]').forEach(a => {
+                if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+            });
+            viewTitleEl.textContent = VIEW_TITLES[name];
+            document.title = VIEW_TITLES[name] + ' - Admin Kas RW 08';
+            closeSidebar();
+            window.scrollTo(0, 0);
+            if (name === 'informasi') loadInfo();
+            if (name === 'drive') renderQr();
+            if (name === 'docs') loadDocs();
+        }
+        window.addEventListener('hashchange', () => {
+            if (currentAdminUser) showView(location.hash.slice(1));
+        });
+
+        // ---------- QR Code arsip Google Drive (dibuat lokal di browser) ----------
+        const QR_TITLE = 'ARSIP DIGITAL KAS RW 08';
+        const QR_CAPTION = 'Scan untuk mengakses arsip Google Drive RW 08';
+        const qrCanvas = document.getElementById('qr-canvas');
+        const qrStatus = document.getElementById('qr-status');
+        let qrDrawn = false;
+
+        function wrapText(ctx, text, maxWidth) {
+            const lines = []; let line = '';
+            text.split(' ').forEach(word => {
+                const test = line ? line + ' ' + word : word;
+                if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; } else { line = test; }
+            });
+            if (line) lines.push(line);
+            return lines;
+        }
+
+        function drawQrPoster() {
+            const matrix = window.KasQR.matrix(DRIVE_FOLDER_URL, 'Q');
+            const n = matrix.length, quiet = 4;
+            const cell = Math.floor(800 / (n + quiet * 2));
+            const size = cell * (n + quiet * 2);
+            const W = qrCanvas.width, H = qrCanvas.height;
+            const ctx = qrCanvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#17332D'; ctx.lineWidth = 6; ctx.strokeRect(24, 24, W - 48, H - 48);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#17332D'; ctx.font = '600 70px "Public Sans", system-ui, sans-serif';
+            ctx.fillText(QR_TITLE, W / 2, 175);
+            const x0 = Math.round((W - size) / 2), y0 = 250;
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x0, y0, size, size);
+            ctx.fillStyle = '#000000';
+            for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+                if (matrix[r][col]) ctx.fillRect(x0 + (col + quiet) * cell, y0 + (r + quiet) * cell, cell, cell);
+            }
+            ctx.fillStyle = '#17332D'; ctx.font = '500 46px "Public Sans", system-ui, sans-serif';
+            wrapText(ctx, QR_CAPTION, W - 160).forEach((ln, i) => ctx.fillText(ln, W / 2, y0 + size + 90 + i * 60));
+            ctx.fillStyle = '#66716D'; ctx.font = '400 32px "Public Sans", system-ui, sans-serif';
+            ctx.fillText('KKN.III.A.2  |  Sindurejan RW 08', W / 2, H - 70);
+        }
+
+        async function renderQr() {
+            document.getElementById('admin-open-drive').href = DRIVE_FOLDER_URL;
+            const urlLink = document.getElementById('qr-url');
+            urlLink.href = DRIVE_FOLDER_URL; urlLink.textContent = DRIVE_FOLDER_URL;
+            if (qrDrawn) return;
+            try {
+                if (!window.KasQR) throw new Error('Library QR Code tidak termuat.');
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
+                drawQrPoster();
+                qrDrawn = true;
+                qrStatus.classList.add('hidden');
+            } catch (err) {
+                console.error('Gagal membuat QR Code:', err);
+                qrStatus.textContent = 'Gagal membuat QR Code: ' + err.message;
+                qrStatus.className = 'text-sm text-red-700';
+            }
+        }
+
+        document.getElementById('qr-download').addEventListener('click', async () => {
+            await renderQr();
+            if (!qrDrawn) return;
+            qrCanvas.toBlob(blob => {
+                if (!blob) { qrStatus.textContent = 'Gagal membuat file PNG.'; qrStatus.className = 'text-sm text-red-700'; return; }
+                const objUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = objUrl; a.download = 'QR-Arsip-Digital-Kas-RW-08.png';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
+            }, 'image/png');
+        });
+
+        document.getElementById('qr-print').addEventListener('click', async () => {
+            await renderQr();
+            if (!qrDrawn) return;
+            const img = document.getElementById('qr-print-img');
+            img.src = qrCanvas.toDataURL('image/png');
+            try { await img.decode(); } catch (_) {}
+            document.body.classList.add('printing-qr');
+            window.addEventListener('afterprint', () => document.body.classList.remove('printing-qr'), { once: true });
+            window.print();
+        });
+
+        // ---------- Dokumentasi Website (dimuat dari server, wajib token admin) ----------
+        const docsStatus = document.getElementById('docs-status');
+        const docsContent = document.getElementById('docs-content');
+        let docsLoaded = false;
+
+        async function loadDocs() {
+            if (docsLoaded) return;
+            docsStatus.className = 'text-sm text-gray-600 py-6 text-center';
+            docsStatus.textContent = 'Memuat dokumentasi...';
+            try {
+                const supabase = await supabasePromise;
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) throw new Error('Sesi admin berakhir. Silakan login ulang.');
+                const response = await fetch('/api/drive/check?view=docs', { headers: { 'Authorization': 'Bearer ' + session.access_token } });
+                let body = {};
+                try { body = await response.json(); } catch (_) {}
+                if (!response.ok || !body.html) throw new Error(body.error || body.message || ('HTTP ' + response.status));
+                docsContent.innerHTML = body.html; // HTML tepercaya dari server (hanya terkirim ke admin)
+                docsContent.querySelectorAll('[data-doc-link]').forEach(a => a.addEventListener('click', e => {
+                    e.preventDefault();
+                    const target = document.getElementById(a.dataset.docLink);
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }));
+                docsStatus.classList.add('hidden');
+                docsLoaded = true;
+            } catch (err) {
+                docsStatus.className = 'text-sm text-red-700 py-6 text-center';
+                docsStatus.textContent = 'Gagal memuat dokumentasi: ' + err.message + ' Buka menu ini lagi untuk mencoba kembali.';
+            }
+        }
+        function clearDocs() { docsContent.innerHTML = ''; docsLoaded = false; }
+
+        // ---------- Papan Informasi Warga (hak tulis ditegakkan oleh RLS) ----------
+        const infoForm = document.getElementById('info-form');
+        const infoList = document.getElementById('info-admin-list');
+        const infoMessage = document.getElementById('info-message');
+        const infoSave = document.getElementById('info-save');
+        const infoCancel = document.getElementById('info-cancel');
+        const infoFields = Object.fromEntries(['title', 'category', 'body', 'date', 'start', 'end', 'place']
+            .map(key => [key, document.getElementById('info-' + key)]));
+        let infoEditId = null;
+        let infoEditHasPlace = false; // true jika baris yang diedit punya kolom tempat
+        // ---------- Lampiran PDF Papan Informasi ----------
+        const infoPdfInput = document.createElement('input');
+        infoPdfInput.type = 'file';
+        infoPdfInput.id = 'info-pdf-input';
+        infoPdfInput.name = 'announcement_pdf';
+        infoPdfInput.accept = 'application/pdf,.pdf';
+        infoPdfInput.className = 'info-pdf-input';
+        infoPdfInput.setAttribute('aria-label', 'Lampiran PDF opsional');
+        infoPdfInput.addEventListener('change', () => {
+            if (infoPdfInput.files[0] && infoPdfInput.files[0].size > 4 * 1024 * 1024) {
+                showInfoMessage('PDF maksimal 4 MB.', true);
+                infoPdfInput.value = '';
+            }
+        });
+
+        const infoPdfPanel = document.createElement('div');
+        infoPdfPanel.className = 'info-pdf-admin';
+        const infoPdfLabel = document.createElement('label');
+        infoPdfLabel.textContent = 'Lampiran PDF (opsional, maksimal 4 MB)';
+        infoPdfLabel.htmlFor = 'info-pdf-input';
+        const infoPdfStatus = document.createElement('p');
+        infoPdfStatus.className = 'info-pdf-status';
+        infoPdfStatus.textContent = 'Belum ada lampiran.';
+        const infoPdfDelete = document.createElement('button');
+        infoPdfDelete.type = 'button';
+        infoPdfDelete.className = 'btn btn-danger info-pdf-delete hidden';
+        infoPdfDelete.textContent = 'Hapus lampiran PDF';
+        infoPdfPanel.append(infoPdfLabel, infoPdfInput, infoPdfStatus, infoPdfDelete);
+        infoForm.insertBefore(infoPdfPanel, infoSave.parentElement);
+
+        let infoPdfExisting = false;
+
+        function setInfoPdfState(row) {
+            infoPdfExisting = !!(row && row.pdf_drive_file_id);
+            infoPdfInput.value = '';
+            infoPdfStatus.textContent = infoPdfExisting
+                ? 'Lampiran saat ini: ' + (row.pdf_file_name || 'PDF tersedia') + '. Pilih file baru untuk mengganti.'
+                : 'Belum ada lampiran PDF.';
+            infoPdfDelete.classList.toggle('hidden', !infoPdfExisting);
+        }
+
+        async function infoPdfRequest(method, id, file) {
+            const supabase = await supabasePromise;
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) throw new Error('Sesi admin berakhir. Silakan login kembali.');
+
+            const headers = { Authorization: 'Bearer ' + session.access_token };
+            const options = { method, headers };
+
+            if (file) {
+                headers['Content-Type'] = 'application/octet-stream';
+                headers['X-Announcement-Mime'] = 'application/pdf';
+                headers['X-Announcement-Filename'] = encodeURIComponent(file.name);
+                options.body = file;
+            }
+
+            const response = await fetch(
+                '/api/drive/announcement?announcement_id=' + encodeURIComponent(id),
+                options
+            );
+            let body = {};
+            try { body = await response.json(); } catch (_) {}
+            if (!response.ok) throw new Error(body.error || 'Gagal memproses lampiran PDF.');
+            return body;
+        }
+
+        infoPdfInput.addEventListener('change', () => {
+            const hasNewFile = !!(infoPdfInput.files && infoPdfInput.files.length);
+
+            if (hasNewFile) {
+                infoPdfStatus.textContent = 'PDF dipilih: ' + infoPdfInput.files[0].name;
+                infoPdfDelete.classList.remove('hidden');
+            } else {
+                infoPdfStatus.textContent = infoPdfExisting
+                    ? 'Lampiran saat ini masih tersimpan.'
+                    : 'Belum ada lampiran PDF.';
+                infoPdfDelete.classList.toggle('hidden', !infoPdfExisting);
+            }
+        });
+
+        infoPdfDelete.addEventListener('click', async () => {
+            const hasNewFile = !!(infoPdfInput.files && infoPdfInput.files.length);
+
+            // Batalkan file baru yang belum di-upload.
+            if (hasNewFile) {
+                infoPdfInput.value = '';
+                infoPdfStatus.textContent = infoPdfExisting
+                    ? 'Pilihan PDF baru dibatalkan. Lampiran lama tetap tersimpan.'
+                    : 'Pilihan PDF dibatalkan. Belum ada lampiran.';
+                infoPdfDelete.classList.toggle('hidden', !infoPdfExisting);
+                showInfoMessage('Pilihan PDF berhasil dibatalkan.');
+                return;
+            }
+
+            // Tidak ada file baru: hapus lampiran lama dari Google Drive.
+            if (!infoEditId || !infoPdfExisting) {
+                showInfoMessage('Tidak ada lampiran PDF yang perlu dihapus.', true);
+                return;
+            }
+
+            if (!confirm('Hapus lampiran PDF yang sudah tersimpan?')) return;
+
+            infoPdfDelete.disabled = true;
+            infoPdfDelete.textContent = 'Menghapus...';
+
+            try {
+                await infoPdfRequest('DELETE', infoEditId);
+                infoPdfExisting = false;
+                infoPdfInput.value = '';
+                infoPdfStatus.textContent = 'Lampiran PDF sudah dihapus.';
+                infoPdfDelete.classList.add('hidden');
+                showInfoMessage('Lampiran PDF berhasil dihapus.');
+            } catch (err) {
+                showInfoMessage('Gagal menghapus PDF: ' + err.message, true);
+            } finally {
+                infoPdfDelete.disabled = false;
+                infoPdfDelete.textContent = 'Hapus lampiran PDF';
+            }
+        });
+
+        CATEGORIES.forEach(name => infoFields.category.add(new Option(name, name)));
+
+        function showInfoMessage(text, isError) {
+            infoMessage.textContent = text;
+            infoMessage.className = 'text-sm ' + (isError ? 'text-red-700' : 'text-green-700');
+        }
+        function infoState(text) {
+            const p = document.createElement('p');
+            p.className = 'info-state';
+            p.textContent = text;
+            infoList.replaceChildren(p);
+        }
+        function resetInfoForm() {
+            infoForm.reset();
+            setInfoPdfState(null);
+            infoEditId = null;
+            infoEditHasPlace = false;
+            document.getElementById('info-form-title').textContent = 'Tambah informasi';
+            infoSave.textContent = 'Simpan informasi';
+            infoCancel.classList.add('hidden');
+        }
+        function editInfo(row) {
+            setInfoPdfState(row);
+            infoEditId = row[COL.id];
+            infoEditHasPlace = COL.place in row;
+            infoFields.place.value = row[COL.place] || '';
+            infoFields.title.value = row[COL.title] || '';
+            // Kategori lama di luar daftar harus dipilih ulang
+            infoFields.category.value = CATEGORIES.includes(row[COL.category]) ? row[COL.category] : '';
+            infoFields.body.value = row[COL.content] || '';
+            infoFields.date.value = row[COL.date] || '';
+            infoFields.start.value = (row[COL.start] || '').slice(0, 5);
+            infoFields.end.value = (row[COL.end] || '').slice(0, 5);
+            document.getElementById('info-form-title').textContent = 'Edit informasi';
+            infoSave.textContent = 'Simpan perubahan';
+            infoCancel.classList.remove('hidden');
+            infoMessage.className = 'hidden';
+            infoForm.scrollIntoView({ block: 'start' });
+            infoFields.title.focus({ preventScroll: true });
+        }
+        async function deleteInfo(row, button) {
+            if (!confirm(`Hapus informasi "${row[COL.title]}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+            button.disabled = true;
+            try {
+                if (row.pdf_drive_file_id) await infoPdfRequest('DELETE', row[COL.id]);
+                const supabase = await supabasePromise;
+                const { data, error } = await supabase.from(TABLE).delete().eq(COL.id, row[COL.id]).select();
+                if (error) throw error;
+                if (!data.length) throw new Error('Tidak ada data yang dihapus. Periksa hak akses admin.');
+                if (infoEditId === row[COL.id]) resetInfoForm();
+                showInfoMessage('Informasi dihapus.');
+                await loadInfo();
+            } catch (err) {
+                button.disabled = false;
+                showInfoMessage('Gagal menghapus: ' + err.message, true);
+            }
+        }
+        function actionButton(label, className, onClick) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn ' + className;
+            button.textContent = label;
+            button.addEventListener('click', () => onClick(button));
+            return button;
+        }
+        async function loadInfo() {
+            if (!infoList.querySelector('article')) infoState('Memuat informasi...');
+            try {
+                const supabase = await supabasePromise;
+                const rows = await fetchAnnouncements(supabase);
+                if (!rows.length) return infoState('Belum ada informasi. Isi formulir di atas untuk menambahkan.');
+                infoList.replaceChildren(...rows.map(row => {
+                    const card = createCard(row, { showStatus: true });
+                    const actions = document.createElement('div');
+                    actions.className = 'info-actions';
+                    actions.append(
+                        actionButton('Edit', 'btn-secondary', () => editInfo(row)),
+                        actionButton('Hapus', 'btn-danger', button => deleteInfo(row, button))
+                    );
+                    card.append(actions);
+                    return card;
+                }));
+            } catch (err) {
+                infoState('Gagal memuat informasi: ' + err.message);
+            }
+        }
+        // Rapikan jam saat selesai diketik: 1930 / 19.30 -> 19:30
+        [infoFields.start, infoFields.end].forEach(input => input.addEventListener('change', () => {
+            input.value = normalizeTime(input.value) ?? input.value;
+        }));
+        infoCancel.addEventListener('click', () => { resetInfoForm(); infoMessage.className = 'hidden'; });
+        document.getElementById('info-reset').addEventListener('click', () => { resetInfoForm(); infoMessage.className = 'hidden'; });
+
+        infoForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const f = infoFields;
+
+            if ([f.date, f.start, f.end].some(input => input.validity.badInput)) {
+                return showInfoMessage('Lengkapi tanggal atau jam, atau kosongkan.', true);
+            }
+
+            const selectedPdf = infoPdfInput.files[0] || null;
+            if (selectedPdf) {
+                if (selectedPdf.type !== 'application/pdf' && !selectedPdf.name.toLowerCase().endsWith('.pdf')) {
+                    return showInfoMessage('File lampiran harus PDF.', true);
+                }
+                if (selectedPdf.size > 4 * 1024 * 1024) {
+                    return showInfoMessage('PDF maksimal 4 MB.', true);
+                }
+            }
+
+            const { payload, error: invalid } = buildPayload({
+                title: f.title.value, category: f.category.value, content: f.body.value,
+                date: f.date.value, start: f.start.value, end: f.end.value,
+                place: f.place.value, hasPlace: infoEditHasPlace
+            });
+            if (invalid) return showInfoMessage(invalid, true);
+
+            infoSave.disabled = true;
+            infoSave.textContent = 'Menyimpan...';
+
+            try {
+                const supabase = await supabasePromise;
+                const table = supabase.from(TABLE);
+                const { data, error } = infoEditId
+                    ? await table.update(payload).eq(COL.id, infoEditId).select()
+                    : await table.insert(payload).select();
+
+                if (error) throw error;
+                if (!data || !data.length) throw new Error('Tidak ada data yang tersimpan. Periksa hak akses admin.');
+
+                const savedRow = data[0];
+
+                if (selectedPdf) {
+                    infoSave.textContent = 'Mengunggah PDF...';
+                    try {
+                        await infoPdfRequest('POST', savedRow[COL.id], selectedPdf);
+                    } catch (uploadError) {
+                        await loadInfo();
+                        showInfoMessage('Informasi tersimpan, tetapi PDF gagal diunggah: ' + uploadError.message, true);
+                        resetInfoForm();
+                        return;
+                    }
+                }
+
+                resetInfoForm();
+                showInfoMessage('Informasi dan lampiran berhasil disimpan.');
+                await loadInfo();
+            } catch (err) {
+                const noColumn = ['PGRST204', '42703'].includes(err.code) && err.message.includes(COL.place);
+                showInfoMessage(noColumn
+                    ? 'Belum tersimpan: kolom Tempat belum ada di database. Jalankan migrasi SQL, atau kosongkan Tempat.'
+                    : 'Gagal menyimpan: ' + err.message, true);
+            } finally {
+                infoSave.disabled = false;
+                infoSave.textContent = infoEditId ? 'Simpan perubahan' : 'Simpan informasi';
+            }
+        });
 
         async function init() {
             const supabase = await supabasePromise;
@@ -1361,6 +1977,12 @@
                     document.getElementById('email').value = '';
                     document.getElementById('password').value = '';
                     hideMessage();
+                    currentAdminUser = null;
+                    clearDocs();
+                    resetInfoForm();
+                    infoMessage.className = 'hidden';
+                    infoList.replaceChildren();
+                    history.replaceState(null, '', location.pathname);
                     showLoginView();
                 } catch (err) {
                     console.error('Logout error:', err.message);
@@ -1804,7 +2426,8 @@
                 hideModalMsg();
                 addTxForm.reset();
                 // Set default date to today
-                const today = new Date().toISOString().split('T')[0];
+                const today = getLocalDateString();
+
                 txDateInput.value = today;
                 addTxModal.classList.remove('hidden');
             });
@@ -1932,3 +2555,7 @@
     </script>
 </body>
 </html>
+
+
+
+

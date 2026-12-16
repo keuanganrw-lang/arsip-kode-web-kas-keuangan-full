@@ -38,3 +38,10 @@ Body JSON: `{ "month": 12, "year": 2026, "category_id": "<uuid kategori>" }`
 **Catatan:** jika dua admin menekan tombol untuk kombinasi yang sama pada saat bersamaan, server menolak yang kedua (HTTP 409) selama server yang sama masih memproses. Jika terdeteksi file ganda di Drive, respons memuat peringatan; file tertua yang diperbarui dan duplikat dihapus manual.
 
 **Tes:** `node test/report.test.js` (Supabase dan Drive disimulasikan; PDF contoh ditulis ke `test/output/`).
+
+
+## Menu Admin & Halaman Publik (UI/UX)
+- Admin (`/admin.html`): sidebar berisi Dashboard, Kategori, Transaksi & Nota, Laporan PDF, **Google Drive & QR Code**, **Dokumentasi Website**. Alamat menu memakai hash (`#drive`, `#docs`, dst.).
+- Dokumentasi Website dimuat dari `GET /api/drive/check?view=docs` (wajib token admin; digabung di `check.js` agar tidak menambah fungsi serverless). Isinya ada di `lib/docs/websiteDocs.js`; ubah file itu bila implementasi berubah.
+- Halaman warga `/drive.html` menampilkan folder Google Drive (embed). URL folder disimpan di `public/drive-config.js`; QR Code admin dibuat dari URL yang sama, secara lokal (`public/vendor/qrcode.js`, MIT). Agar warga bisa membuka: General Access folder = *Anyone with the link - Viewer*.
+- Standar tampilan (tombol, tabel, modal, sidebar) ada di `public/theme.css`. Tabel memakai `table.kas-table` + `data-label` pada `td`; di layar <=640px baris menjadi kartu.

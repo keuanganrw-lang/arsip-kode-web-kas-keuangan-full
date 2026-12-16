@@ -11,7 +11,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "googleapis": "^191.0.0",
-    "pdfkit": "^0.21.0",
+    "pdfkit": "0.17.2",
     "serve": "^14.2.1"
   }
 }
