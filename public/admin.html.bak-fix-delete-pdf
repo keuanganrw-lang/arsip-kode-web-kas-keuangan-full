@@ -1,0 +1,2523 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Kas RW 08</title>
+    <!-- Tailwind CSS CDN untuk styling yang bersih dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tema -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="theme.css">
+    <!-- Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Encoder QR lokal (MIT) -->
+    <script src="vendor/qrcode.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Container Utama Login (ditampilkan saat belum login) -->
+    <div id="login-container" class="container mx-auto px-4 min-h-screen flex items-center justify-center">
+        <div id="auth-card" class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+            <h1 class="text-2xl font-bold mb-6 text-center text-gray-800">Admin Login Kas RW 08</h1>
+
+            <!-- Error / Status Message -->
+            <div id="message-container" class="hidden mb-4 p-3 rounded text-sm"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="email">Email</label>
+                    <input type="email" id="email" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="admin@rw08.com">
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="password">Password</label>
+                    <div class="relative">
+                        <input type="password" id="password" required 
+                               class="w-full px-3 py-2 pr-10 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="Masukkan password">
+                        <button type="button" id="toggle-password" aria-label="Tampilkan atau sembunyikan password"
+                                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
+                            <i id="toggle-password-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" id="login-btn"
+                        class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded hover:bg-blue-700 transition duration-200">
+                    Masuk
+                </button>
+            </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
+        </div>
+    </div>
+
+    <!-- Dashboard Admin: sidebar + area konten (tersembunyi sampai admin login) -->
+    <div id="dashboard-container" class="hidden">
+        <aside id="admin-sidebar" class="admin-sidebar" aria-label="Menu admin">
+            <div class="admin-brand">
+                <div class="brand-mark"><i class="fa-solid fa-wallet"></i></div>
+                <div><strong>Kas RW 08</strong><span>Panel Admin Sindurejan</span></div>
+            </div>
+            <nav class="admin-nav" aria-label="Menu admin">
+                <a href="#dashboard" data-nav="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                <a href="#kategori" data-nav="kategori"><i class="fa-solid fa-tags"></i> Kategori</a>
+                <a href="#transaksi" data-nav="transaksi"><i class="fa-solid fa-receipt"></i> Transaksi &amp; Nota</a>
+                <a href="#laporan" data-nav="laporan"><i class="fa-solid fa-file-pdf"></i> Laporan PDF</a>
+                <a href="#informasi" data-nav="informasi"><i class="fa-solid fa-bullhorn"></i> Papan Informasi Warga</a>
+                <a href="#drive" data-nav="drive"><i class="fa-brands fa-google-drive"></i> Google Drive &amp; QR Code</a>
+                <a href="#docs" data-nav="docs"><i class="fa-solid fa-book"></i> Dokumentasi Website</a>
+            </nav>
+            <div class="admin-side-foot">
+                <a href="index.html" class="side-link"><i class="fa-solid fa-globe"></i> Lihat Halaman Publik</a>
+                <button id="logout-btn" type="button" class="side-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                <p class="kkn">KKN.III.A.2<br>Sindurejan RW 08 &copy; 2026</p>
+            </div>
+        </aside>
+        <div id="sidebar-backdrop" class="admin-backdrop hidden"></div>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button id="sidebar-open" type="button" class="btn btn-secondary" aria-label="Buka menu" aria-controls="admin-sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+                <h1 id="view-title">Dashboard</h1>
+                <span class="who" title="Admin yang login"><i class="fa-solid fa-user-shield"></i> <span id="admin-email"></span></span>
+            </header>
+            <div class="admin-content">
+
+            <section data-view="dashboard" aria-label="Dashboard">
+            <span class="inline-block mb-4 px-3 py-1 bg-green-100 text-green-700 font-medium text-xs rounded-full">Role: Admin Terverifikasi</span>
+
+            <!-- 4 Kartu Statistik -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                <!-- Saldo -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Saldo</p>
+                        <p id="stat-saldo" class="text-2xl font-bold text-gray-900 mt-1">Rp 0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+
+                <!-- Pemasukan -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Pemasukan</p>
+                        <p id="stat-income" class="text-2xl font-bold text-green-600 mt-1">Rp 0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-50 text-green-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+
+                <!-- Pengeluaran -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Pengeluaran</p>
+                        <p id="stat-expense" class="text-2xl font-bold text-red-600 mt-1">Rp 0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                    </div>
+                </div>
+
+                <!-- Jumlah Transaksi -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Jumlah Transaksi</p>
+                        <p id="stat-count" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Drive Integration Section -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-gray-800">Google Drive Integration</h2>
+                </div>
+                <div class="p-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Status Koneksi Google Drive</p>
+                            <p id="drive-status-text" class="text-xs text-gray-500 mt-1">Belum diperiksa</p>
+                        </div>
+                        <button id="check-drive-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200 flex items-center text-sm">
+                            <i class="fa-solid fa-cloud-arrow-down mr-2"></i> Periksa Koneksi
+                        </button>
+                    </div>
+                    <div id="drive-result" class="hidden mt-4 p-4 text-sm rounded border"></div>
+                </div>
+            </div>
+
+            </section>
+
+            <section data-view="laporan" class="hidden" aria-label="Laporan PDF">
+            <!-- Laporan PDF: 1 bulan + 1 tahun + 1 kategori = 1 file -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                    <h2 class="text-lg font-bold text-gray-800">Laporan PDF</h2>
+                </div>
+                <div class="p-6">
+                    <div class="form-row">
+                        <div>
+                            <label class="block text-gray-700 text-sm mb-1" for="report-month">Bulan</label>
+                            <select id="report-month" class="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm mb-1" for="report-year">Tahun</label>
+                            <select id="report-year" class="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm mb-1" for="report-category">Kategori</label>
+                            <select id="report-category" class="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"></select>
+                        </div>
+                        <button id="report-generate-btn" type="button" class="btn btn-primary">Generate / Update PDF</button>
+                    </div>
+                    <p id="report-result" class="hidden mt-3 text-sm"></p>
+                </div>
+            </div>
+
+            </section>
+
+            <section data-view="kategori" class="hidden" aria-label="Kategori">
+            <!-- Categories Management Section -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800">Manajemen Kategori Transaksi</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Kelola kategori pemasukan dan pengeluaran kas RW 08</p>
+                    </div>
+                    <button id="open-add-category-modal" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200 flex items-center text-sm">
+                        <i class="fa-solid fa-plus mr-2"></i> Tambah Kategori
+                    </button>
+                </div>
+
+                <!-- Status Message for Categories -->
+                <div id="category-message" class="hidden p-4 text-sm m-4 rounded"></div>
+
+                <div class="table-wrap">
+                    <table class="kas-table min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kategori</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dibuat Pada</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="category-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Loading State for Categories -->
+                <div id="category-loading" class="text-center py-8 text-gray-500 hidden">
+                    <i class="fa-solid fa-spinner fa-spin mr-2 text-blue-600 text-lg"></i> Memuat data kategori...
+                </div>
+
+                <!-- Empty State for Categories -->
+                <div id="category-empty" class="text-center py-8 text-gray-500 hidden">
+                    <i class="fa-solid fa-tags text-3xl mb-2 text-gray-400"></i>
+                    <p>Belum ada kategori terdaftar.</p>
+                </div>
+            </div>
+
+            </section>
+
+            <section data-view="transaksi" class="hidden" aria-label="Transaksi">
+            <!-- Transactions Section -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800">Daftar Transaksi Kas RW 08</h2>
+                        <span id="tx-count" class="text-sm text-gray-500"></span>
+                    </div>
+                    <button id="open-add-tx-modal" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition duration-200 flex items-center text-sm">
+                        <i class="fa-solid fa-plus mr-2"></i> Tambah Transaksi
+                    </button>
+                </div>
+
+                <!-- Status Messages for Transactions -->
+                <div id="tx-message" class="hidden p-4 text-sm m-4 rounded"></div>
+
+                <div class="table-wrap">
+                    <table class="kas-table min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Nominal</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Loading State -->
+                <div id="tx-loading" class="text-center py-12 text-gray-500 hidden">
+                    <i class="fa-solid fa-spinner fa-spin mr-2 text-blue-600 text-lg"></i> Memuat data transaksi...
+                </div>
+
+                <!-- Empty State -->
+                <div id="tx-empty" class="text-center py-12 text-gray-500 hidden">
+                    <i class="fa-solid fa-folder-open text-3xl mb-2 text-gray-400"></i>
+                    <p>Belum ada data transaksi.</p>
+                </div>
+            </div>
+            </section>
+
+            <!-- ===== Google Drive & QR Code ===== -->
+            <section data-view="drive" class="hidden" aria-label="Google Drive dan QR Code">
+                <div class="admin-card view-card">
+                    <div class="admin-card-head"><h2 class="text-lg font-bold text-gray-800">Arsip Google Drive RW 08</h2></div>
+                    <div class="admin-card-body space-y-4">
+                        <p class="text-sm text-gray-700">Folder arsip ini terbuka untuk warga lewat menu <strong>Arsip Google Drive</strong> di halaman publik. Tidak ada data Drive yang disalin ke database.</p>
+                        <div class="btn-row" style="max-width: 32rem;">
+                            <a id="admin-open-drive" class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="#"><i class="fa-brands fa-google-drive"></i> Buka Google Drive</a>
+                            <a href="drive.html" class="btn btn-secondary" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Lihat Halaman Warga</a>
+                        </div>
+                        <div class="note-box">
+                            <strong>Agar warga bisa membuka:</strong> pemilik folder mengatur <em>General access</em> menjadi
+                            <strong>Anyone with the link - Viewer</strong>. Situs ini tidak melewati login Google dan tidak memakai kredensial Drive admin untuk arsip ini.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card view-card">
+                    <div class="admin-card-head"><h2 class="text-lg font-bold text-gray-800">QR Code Arsip Digital</h2></div>
+                    <div class="admin-card-body">
+                        <div class="qr-grid">
+                            <div class="qr-poster"><canvas id="qr-canvas" width="1080" height="1380" role="img" aria-label="QR Code arsip digital Kas RW 08"></canvas></div>
+                            <div class="space-y-4">
+                                <p class="text-sm text-gray-700">QR Code mengarah langsung ke folder Google Drive RW 08. Tempel di papan pengumuman agar warga cukup memindainya dari HP.</p>
+                                <div>
+                                    <p class="text-xs font-semibold text-gray-600 mb-1">Tautan di dalam QR Code</p>
+                                    <a id="qr-url" class="text-sm break-all underline" target="_blank" rel="noopener noreferrer" href="#"></a>
+                                </div>
+                                <div class="btn-row">
+                                    <button id="qr-download" type="button" class="btn btn-primary"><i class="fa-solid fa-download"></i> Download QR Code (PNG)</button>
+                                    <button id="qr-print" type="button" class="btn btn-secondary"><i class="fa-solid fa-print"></i> Cetak QR Code</button>
+                                </div>
+                                <p id="qr-status" class="text-sm hidden" role="status"></p>
+                                <p class="text-xs text-gray-500">Saat dicetak, gunakan ukuran minimal 5 x 5 cm dan kertas putih agar mudah dipindai.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Papan Informasi Warga ===== -->
+            <section data-view="informasi" class="hidden space-y-4" aria-label="Papan Informasi Warga">
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h2 id="info-form-title" class="text-lg font-bold text-gray-800">Tambah informasi</h2>
+                    </div>
+                    <form id="info-form" class="admin-card-body space-y-3" novalidate>
+                        <label class="info-field">Judul<input type="text" id="info-title" maxlength="150" required></label>
+                        <label class="info-field">Kategori<select id="info-category" required><option value="">Pilih kategori</option></select></label>
+                        <label class="info-field">Isi informasi<textarea id="info-body" rows="5" maxlength="3000" required></textarea></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="info-field">Tanggal (opsional)<input type="date" id="info-date"></label>
+                            <label class="info-field">Pukul Mulai (opsional)<input type="text" id="info-start" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Contoh: 19:30"></label>
+                            <label class="info-field">Pukul Selesai (opsional)<input type="text" id="info-end" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Contoh: 21:00"></label>
+                        </div>
+                        <label class="info-field">Tempat (Opsional)<input type="text" id="info-place" maxlength="150" placeholder="Contoh: Balai RW 08"></label>
+                        <p id="info-message" class="hidden text-sm" role="status"></p>
+                        <div class="info-buttons">
+                            <button type="submit" id="info-save" class="btn btn-primary">Simpan informasi</button>
+                            <button type="button" id="info-reset" class="btn btn-reset">Reset</button>
+                            <button type="button" id="info-cancel" class="btn btn-secondary hidden">Batal edit</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="info-admin-list" class="info-list"></div>
+            </section>
+
+            <!-- ===== Dokumentasi Website (isi dimuat dari server setelah login admin) ===== -->
+            <section data-view="docs" class="hidden" aria-label="Dokumentasi Website">
+                <div class="admin-card view-card">
+                    <div class="admin-card-head">
+                        <h2 class="text-lg font-bold text-gray-800">Cara Pembuatan &amp; Pengelolaan Website Kas RW 08</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Dokumentasi internal, hanya untuk admin. Tidak memuat password, API key, atau token.</p>
+                    </div>
+                </div>
+                <p id="docs-status" class="text-sm text-gray-600 py-6 text-center" role="status">Memuat dokumentasi...</p>
+                <div id="docs-content" class="doc-layout"></div>
+            </section>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form Tambah Kategori -->
+    <div id="add-category-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden transform transition-all">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Tambah Kategori Baru</h3>
+                <button type="button" id="close-add-category-modal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="add-category-form" class="p-6 space-y-4">
+                <div id="add-category-modal-msg" class="hidden p-3 rounded text-sm"></div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="new-category-name">Nama Kategori <span class="text-red-500">*</span></label>
+                    <input type="text" id="new-category-name" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Contoh: Sumbangan Warga">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-add-category" 
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm">
+                        Batal
+                    </button>
+                    <button type="submit" id="save-category-btn" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm flex items-center">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
+        </div>
+    </div>
+
+    <!-- Modal Form Edit Kategori -->
+    <div id="edit-category-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden transform transition-all">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Ubah Nama Kategori</h3>
+                <button type="button" id="close-edit-category-modal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="edit-category-form" class="p-6 space-y-4">
+                <input type="hidden" id="edit-category-id">
+                <div id="edit-category-modal-msg" class="hidden p-3 rounded text-sm"></div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-category-name">Nama Kategori <span class="text-red-500">*</span></label>
+                    <input type="text" id="edit-category-name" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Nama kategori baru">
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-edit-category" 
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm">
+                        Batal
+                    </button>
+                    <button type="submit" id="update-category-btn" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm flex items-center">
+                        Perbarui
+                    </button>
+                </div>
+            </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
+        </div>
+    </div>
+
+    <!-- Modal Form Tambah Transaksi -->
+    <div id="add-tx-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Tambah Transaksi Baru</h3>
+                <button type="button" id="close-add-tx-modal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="add-tx-form" class="p-6 space-y-4">
+                <!-- Modal Message Container -->
+                <div id="modal-msg" class="hidden p-3 rounded text-sm"></div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-type">Jenis Transaksi <span class="text-red-500">*</span></label>
+                    <select id="tx-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-category">Kategori <span class="text-red-500">*</span></label>
+                    <select id="tx-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Pilih Kategori...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-amount">Nominal (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" id="tx-amount" min="1" step="any" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Contoh: 50000">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-date">Tanggal Transaksi <span class="text-red-500">*</span></label>
+                    <input type="date" id="tx-date" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-description">Keterangan (Opsional)</label>
+                    <textarea id="tx-description" rows="3" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="Keterangan atau catatan transaksi..."></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="tx-nota">Foto Nota (Opsional)</label>
+                    <input type="file" id="tx-nota" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           class="w-full text-sm text-gray-700 border border-gray-300 rounded-lg bg-white file:mr-3 file:py-2 file:px-3 file:border-0 file:bg-gray-100 file:text-gray-700">
+                    <p class="text-xs text-gray-500 mt-1">Format JPG, JPEG, PNG, atau WebP. Maksimal 4 MB.</p>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-add-tx" 
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm">
+                        Batal
+                    </button>
+                    <button type="submit" id="save-tx-btn" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm flex items-center">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
+        </div>
+    </div>
+
+    <!-- Modal Form Edit Transaksi -->
+    <div id="edit-tx-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Edit Transaksi</h3>
+                <button type="button" id="close-edit-tx-modal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="edit-tx-form" class="p-6 space-y-4">
+                <input type="hidden" id="edit-tx-id">
+                <div id="edit-modal-msg" class="hidden p-3 rounded text-sm"></div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-type">Jenis Transaksi <span class="text-red-500">*</span></label>
+                    <select id="edit-tx-type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="income">Pemasukan</option>
+                        <option value="expense">Pengeluaran</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-category">Kategori <span class="text-red-500">*</span></label>
+                    <select id="edit-tx-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Pilih Kategori...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-amount">Nominal (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" id="edit-tx-amount" min="1" step="any" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Contoh: 50000">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-date">Tanggal Transaksi <span class="text-red-500">*</span></label>
+                    <input type="date" id="edit-tx-date" min="2000-01-01" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2" for="edit-tx-description">Keterangan (Opsional)</label>
+                    <textarea id="edit-tx-description" rows="3" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="Keterangan atau catatan transaksi..."></textarea>
+                </div>
+
+                <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                    <span class="block text-gray-700 text-sm font-semibold mb-2">Nota</span>
+                    <div id="edit-nota-current" class="hidden text-sm text-gray-700 mb-2 flex items-center justify-between">
+                        <span>Nota saat ini: <span id="edit-nota-name" class="font-medium break-all"></span></span>
+                        <button type="button" id="edit-nota-view" class="text-blue-600 hover:text-blue-800 text-sm font-semibold ml-3 whitespace-nowrap">
+                            <i class="fa-solid fa-receipt mr-1"></i>Lihat
+                        </button>
+                    </div>
+                    <p id="edit-nota-none" class="text-sm text-gray-500 mb-2">Transaksi ini belum memiliki nota.</p>
+                    <label class="block text-gray-700 text-xs font-semibold mb-1" for="edit-tx-nota">Pilih file baru untuk <span id="edit-nota-action-label">menambah</span> nota (kosongkan jika tidak diubah)</label>
+                    <input type="file" id="edit-tx-nota" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           class="w-full text-sm text-gray-700 border border-gray-300 rounded-lg bg-white file:mr-3 file:py-2 file:px-3 file:border-0 file:bg-gray-100 file:text-gray-700">
+                    <p class="text-xs text-gray-500 mt-1">JPG, JPEG, PNG, atau WebP. Maksimal 4 MB.</p>
+                    <label id="edit-nota-remove-wrap" class="hidden mt-2 flex items-center text-sm text-red-700">
+                        <input type="checkbox" id="edit-nota-remove" class="mr-2"> Hapus nota saat ini
+                    </label>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-edit-tx" 
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm">
+                        Batal
+                    </button>
+                    <button type="submit" id="update-tx-btn" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm flex items-center">
+                        Perbarui
+                    </button>
+                </div>
+            </form>
+
+<a href="/"
+   class="flex items-center justify-center gap-2 w-full mt-4 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-100 transition duration-200"
+   aria-label="Kembali ke halaman publik">
+    <i class="fa-solid fa-arrow-left"></i>
+    Kembali ke Halaman Publik
+</a>
+        </div>
+    </div>
+
+    <!-- Modal Lihat Nota -->
+    <div id="nota-view-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Bukti Nota</h3>
+                <button type="button" id="close-nota-view-modal" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4">
+                <div id="nota-view-status" class="text-sm text-gray-600 text-center py-6">Memuat nota...</div>
+                <img id="nota-view-img" alt="Bukti nota transaksi" class="hidden max-h-[70vh] mx-auto rounded border border-gray-200">
+                <div class="text-center mt-3">
+                    <a id="nota-view-open" href="#" target="_blank" rel="noopener" class="hidden text-sm text-blue-600 hover:text-blue-800 font-semibold">Buka di tab baru</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Area cetak QR (hanya tampil saat mencetak) -->
+    <div id="qr-print-area"><img id="qr-print-img" alt="QR Code Arsip Digital Kas RW 08"></div>
+
+    <!-- Script Utama -->
+    <script type="module">
+        import { supabasePromise } from './supabaseClient.js';
+        import { DRIVE_FOLDER_URL } from './drive-config.js';
+        import { TABLE, COL, CATEGORIES, fetchAnnouncements, buildPayload, createCard, normalizeTime } from './announcements.js';
+
+        const loginForm = document.getElementById('login-form');
+        const loginContainer = document.getElementById('login-container');
+        const authCard = document.getElementById('auth-card');
+        const dashboardContainer = document.getElementById('dashboard-container');
+        const messageContainer = document.getElementById('message-container');
+        const logoutBtn = document.getElementById('logout-btn');
+        const adminEmailSpan = document.getElementById('admin-email');
+        const loginBtn = document.getElementById('login-btn');
+
+        // Category Management Elements
+        const categoryTableBody = document.getElementById('category-table-body');
+        const categoryLoading = document.getElementById('category-loading');
+        const categoryEmpty = document.getElementById('category-empty');
+        const categoryMessage = document.getElementById('category-message');
+        const openAddCategoryModalBtn = document.getElementById('open-add-category-modal');
+        const addCategoryModal = document.getElementById('add-category-modal');
+        const closeAddCategoryModalBtn = document.getElementById('close-add-category-modal');
+        const cancelAddCategoryBtn = document.getElementById('cancel-add-category');
+        const addCategoryForm = document.getElementById('add-category-form');
+        const addCategoryModalMsg = document.getElementById('add-category-modal-msg');
+        const saveCategoryBtn = document.getElementById('save-category-btn');
+        const newCategoryNameInput = document.getElementById('new-category-name');
+
+        const editCategoryModal = document.getElementById('edit-category-modal');
+        const closeEditCategoryModalBtn = document.getElementById('close-edit-category-modal');
+        const cancelEditCategoryBtn = document.getElementById('cancel-edit-category');
+        const editCategoryForm = document.getElementById('edit-category-form');
+        const editCategoryModalMsg = document.getElementById('edit-category-modal-msg');
+        const updateCategoryBtn = document.getElementById('update-category-btn');
+        const editCategoryIdInput = document.getElementById('edit-category-id');
+        const editCategoryNameInput = document.getElementById('edit-category-name');
+
+        const txTableBody = document.getElementById('tx-table-body');
+        const txLoading = document.getElementById('tx-loading');
+        const txEmpty = document.getElementById('tx-empty');
+        const txMessage = document.getElementById('tx-message');
+        const txCount = document.getElementById('tx-count');
+
+        // Statistik Elements
+        const statSaldo = document.getElementById('stat-saldo');
+        const statIncome = document.getElementById('stat-income');
+        const statExpense = document.getElementById('stat-expense');
+        const statCount = document.getElementById('stat-count');
+
+        // Modal Edit Elements
+        const editTxModal = document.getElementById('edit-tx-modal');
+        const closeEditTxModalBtn = document.getElementById('close-edit-tx-modal');
+        const cancelEditTxBtn = document.getElementById('cancel-edit-tx');
+        const editTxForm = document.getElementById('edit-tx-form');
+        const editModalMsg = document.getElementById('edit-modal-msg');
+        const updateTxBtn = document.getElementById('update-tx-btn');
+        const editTxIdInput = document.getElementById('edit-tx-id');
+        const editTxTypeSelect = document.getElementById('edit-tx-type');
+        const editTxCategorySelect = document.getElementById('edit-tx-category');
+        const editTxAmountInput = document.getElementById('edit-tx-amount');
+        const editTxDateInput = document.getElementById('edit-tx-date');
+        editTxDateInput.max = getLocalDateString();
+
+        // --- NOTA (bukti transaksi) HELPERS ---
+        const NOTA_MAX_BYTES = 4 * 1024 * 1024;
+        const NOTA_EXT_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+
+        // Validasi sisi klien hanya untuk UX; validasi sebenarnya (MIME, ekstensi, ukuran, magic bytes) ada di backend.
+        function validateNotaFileClient(file) {
+            if (!file) return null;
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (!NOTA_EXT_MIME[ext] || file.type !== NOTA_EXT_MIME[ext]) {
+                return 'Format nota harus JPG, JPEG, PNG, atau WebP.';
+            }
+            if (file.size <= 0) return 'File nota kosong.';
+            if (file.size > NOTA_MAX_BYTES) return 'Ukuran nota maksimal 4 MB.';
+            return null;
+        }
+
+        async function notaRequest(supabase, method, query, file) {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) throw new Error('Sesi admin berakhir. Silakan login ulang.');
+            const headers = { 'Authorization': 'Bearer ' + session.access_token };
+            const opts = { method, headers };
+            if (file) {
+                headers['Content-Type'] = 'application/octet-stream';
+                headers['X-Nota-Mime'] = file.type;
+                headers['X-Nota-Filename'] = encodeURIComponent(file.name);
+                opts.body = file;
+            }
+            return fetch('/api/drive/nota?' + new URLSearchParams(query).toString(), opts);
+        }
+
+        async function notaJson(response) {
+            let body = {};
+            try { body = await response.json(); } catch (_) {}
+            if (!response.ok) throw new Error(body.error || 'Operasi nota gagal.');
+            return body;
+        }
+
+        const notaViewModal = document.getElementById('nota-view-modal');
+        const notaViewStatus = document.getElementById('nota-view-status');
+        const notaViewImg = document.getElementById('nota-view-img');
+        const notaViewOpen = document.getElementById('nota-view-open');
+        let notaViewObjectUrl = null;
+
+        function closeNotaView() {
+            notaViewModal.classList.add('hidden');
+            notaViewImg.classList.add('hidden');
+            notaViewImg.removeAttribute('src');
+            notaViewOpen.classList.add('hidden');
+            if (notaViewObjectUrl) { URL.revokeObjectURL(notaViewObjectUrl); notaViewObjectUrl = null; }
+        }
+        document.getElementById('close-nota-view-modal').addEventListener('click', closeNotaView);
+
+        async function openNotaView(supabase, txId) {
+            closeNotaView();
+            notaViewStatus.textContent = 'Memuat nota...';
+            notaViewStatus.classList.remove('hidden');
+            notaViewModal.classList.remove('hidden');
+            try {
+                const response = await notaRequest(supabase, 'GET', { transaction_id: txId });
+                if (!response.ok) await notaJson(response);
+                const blob = await response.blob();
+                notaViewObjectUrl = URL.createObjectURL(blob);
+                notaViewImg.src = notaViewObjectUrl;
+                notaViewImg.classList.remove('hidden');
+                notaViewOpen.href = notaViewObjectUrl;
+                notaViewOpen.classList.remove('hidden');
+                notaViewStatus.classList.add('hidden');
+            } catch (err) {
+                notaViewStatus.textContent = 'Gagal menampilkan nota: ' + err.message;
+            }
+        }
+
+        // ---------- Laporan PDF (1 bulan + 1 tahun + 1 kategori = 1 PDF) ----------
+        const REPORT_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const reportMonthSel = document.getElementById('report-month');
+        const reportYearSel = document.getElementById('report-year');
+        const reportCategorySel = document.getElementById('report-category');
+        const reportGenerateBtn = document.getElementById('report-generate-btn');
+        const reportResult = document.getElementById('report-result');
+
+        function initReportFilters() {
+            reportMonthSel.innerHTML = '<option value="">Pilih bulan...</option>';
+            REPORT_MONTHS.forEach((name, i) => {
+                const o = document.createElement('option');
+                o.value = String(i + 1);
+                o.textContent = name;
+                reportMonthSel.appendChild(o);
+            });
+        }
+
+        // Tahun disinkronkan dengan data: dari tahun transaksi paling awal sampai paling akhir
+        // (minimal sampai tahun berjalan). Otomatis ikut bertambah saat ada transaksi/tahun baru.
+        async function loadReportYears(supabase) {
+            if (!reportYearSel) return;
+            const currentYear = new Date().getFullYear();
+            let minYear = currentYear;
+            let maxYear = currentYear;
+            try {
+                const [first, last] = await Promise.all([
+                    supabase.from('transactions').select('transaction_date').order('transaction_date', { ascending: true }).limit(1),
+                    supabase.from('transactions').select('transaction_date').order('transaction_date', { ascending: false }).limit(1)
+                ]);
+                const y1 = first.data && first.data[0] ? parseInt(String(first.data[0].transaction_date).slice(0, 4), 10) : NaN;
+                const y2 = last.data && last.data[0] ? parseInt(String(last.data[0].transaction_date).slice(0, 4), 10) : NaN;
+                if (Number.isInteger(y1)) minYear = Math.min(minYear, y1);
+                if (Number.isInteger(y2)) maxYear = Math.max(maxYear, y2);
+            } catch (_) { /* jika gagal, tetap tampilkan tahun berjalan */ }
+
+            const previous = reportYearSel.value;
+            reportYearSel.innerHTML = '<option value="">Pilih tahun...</option>';
+            for (let y = maxYear; y >= minYear; y--) {
+                const o = document.createElement('option');
+                o.value = String(y);
+                o.textContent = String(y);
+                reportYearSel.appendChild(o);
+            }
+            if (previous && Number(previous) >= minYear && Number(previous) <= maxYear) reportYearSel.value = previous;
+        }
+
+        // Kategori dinamis dari Supabase (termasuk yang diarsipkan, karena transaksi lamanya tetap perlu dilaporkan).
+        function updateReportCategoryOptions() {
+            if (!reportCategorySel) return;
+            const previous = reportCategorySel.value;
+            reportCategorySel.innerHTML = '<option value="">Pilih kategori...</option>';
+            categoriesList.forEach(cat => {
+                const o = document.createElement('option');
+                o.value = cat.id;
+                o.textContent = cat.is_active === false ? cat.name + ' (arsip)' : cat.name;
+                reportCategorySel.appendChild(o);
+            });
+            if (previous && categoriesList.some(c => c.id === previous)) reportCategorySel.value = previous;
+        }
+
+        function showReportResult(kind, lines, link) {
+            const color = { ok: 'text-gray-800', warn: 'text-amber-700', err: 'text-red-700' }[kind];
+            reportResult.className = 'mt-3 text-sm ' + color;
+            reportResult.textContent = lines.join(' ');
+            if (link) {
+                reportResult.appendChild(document.createTextNode(' '));
+                const a = document.createElement('a');
+                a.href = link;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.className = 'text-blue-600 underline';
+                a.textContent = 'Buka di Drive';
+                reportResult.appendChild(a);
+            }
+        }
+
+        function formatRupiahCents(cents) {
+            const neg = cents < 0;
+            const abs = Math.abs(cents);
+            let s = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (abs % 100) s += ',' + String(abs % 100).padStart(2, '0');
+            return (neg ? '-' : '') + 'Rp' + s;
+        }
+
+        async function generateReportPdf(supabase) {
+            if (reportGenerateBtn.disabled) return;
+            const month = reportMonthSel.value;
+            const year = reportYearSel.value;
+            const categoryId = reportCategorySel.value;
+            if (!month || !year || !categoryId) {
+                showReportResult('err', ['Pilih bulan, tahun, dan kategori dulu.']);
+                return;
+            }
+            const originalHtml = reportGenerateBtn.innerHTML;
+            reportGenerateBtn.disabled = true;
+            reportGenerateBtn.textContent = 'Memproses...';
+            reportResult.className = 'hidden';
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) throw new Error('Sesi admin berakhir. Silakan login ulang.');
+                const response = await fetch('/api/drive/report', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ month: Number(month), year: Number(year), category_id: categoryId })
+                });
+                let body = {};
+                try { body = await response.json(); } catch (_) {}
+                if (!response.ok || body.status !== 'success') {
+                    throw new Error(body.error || 'Gagal membuat PDF (HTTP ' + response.status + ').');
+                }
+                const t = body.totals;
+                const lines = [
+                    (body.action === 'created' ? 'Dibuat:' : 'Diperbarui:') + ' ' + body.file_name + '.',
+                    body.transaction_count + ' transaksi, saldo ' + formatRupiahCents(t.balance_cents) + '.'
+                ];
+                if (body.warning) lines.push(body.warning);
+                showReportResult(body.warning ? 'warn' : 'ok', lines, body.web_view_link);
+            } catch (err) {
+                showReportResult('err', ['Gagal:', err.message]);
+            } finally {
+                reportGenerateBtn.disabled = false;
+                reportGenerateBtn.innerHTML = originalHtml;
+            }
+        }
+
+        function getLocalDateString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+
+        const editTxDescriptionInput = document.getElementById('edit-tx-description');
+        const openAddTxModalBtn = document.getElementById('open-add-tx-modal');
+        const closeAddTxModalBtn = document.getElementById('close-add-tx-modal');
+        const cancelAddTxBtn = document.getElementById('cancel-add-tx');
+        const addTxModal = document.getElementById('add-tx-modal');
+        const addTxForm = document.getElementById('add-tx-form');
+        const modalMsg = document.getElementById('modal-msg');
+        const saveTxBtn = document.getElementById('save-tx-btn');
+        const txCategorySelect = document.getElementById('tx-category');
+        const txDateInput = document.getElementById('tx-date');
+
+        const addNotaInput = document.getElementById('tx-nota');
+        const editNotaFileInput = document.getElementById('edit-tx-nota');
+        const editNotaCurrent = document.getElementById('edit-nota-current');
+        const editNotaNone = document.getElementById('edit-nota-none');
+        const editNotaName = document.getElementById('edit-nota-name');
+        const editNotaViewBtn = document.getElementById('edit-nota-view');
+        const editNotaRemove = document.getElementById('edit-nota-remove');
+        const editNotaRemoveWrap = document.getElementById('edit-nota-remove-wrap');
+        const editNotaActionLabel = document.getElementById('edit-nota-action-label');
+        let editNotaHasCurrent = false;
+
+        let currentAdminUser = null;
+        let categoriesList = [];
+
+        function showMessage(text, isError = true) {
+            messageContainer.textContent = text;
+            messageContainer.className = `mb-4 p-3 rounded text-sm ${isError ? 'bg-red-100 text-red-700 border border-red-400' : 'bg-green-100 text-green-700 border border-green-400'}`;
+            messageContainer.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            messageContainer.classList.add('hidden');
+        }
+
+        function showTxMessage(text, isError = true) {
+            txMessage.textContent = text;
+            txMessage.className = `p-4 text-sm m-4 rounded ${isError ? 'bg-red-100 text-red-700 border border-red-400' : 'bg-green-100 text-green-700 border border-green-400'}`;
+            txMessage.classList.remove('hidden');
+        }
+
+        function hideTxMessage() {
+            txMessage.classList.add('hidden');
+        }
+
+        function showCategoryMessage(text, isError = true) {
+            categoryMessage.textContent = text;
+            categoryMessage.className = `p-4 text-sm m-4 rounded ${isError ? 'bg-red-100 text-red-700 border border-red-400' : 'bg-green-100 text-green-700 border border-green-400'}`;
+            categoryMessage.classList.remove('hidden');
+        }
+
+        function hideCategoryMessage() {
+            categoryMessage.classList.add('hidden');
+        }
+
+        function showModalMsg(text, isError = true) {
+            modalMsg.textContent = text;
+            modalMsg.className = `p-3 rounded text-sm ${isError ? 'bg-red-100 text-red-700 border border-red-400' : 'bg-green-100 text-green-700 border border-green-400'}`;
+            modalMsg.classList.remove('hidden');
+        }
+
+        function hideModalMsg() {
+            modalMsg.classList.add('hidden');
+        }
+
+        function formatRupiah(amount) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function updateStatistics(transactions) {
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            transactions.forEach(tx => {
+                const amount = Number(tx.amount) || 0;
+                if (tx.type === 'income') {
+                    totalIncome += amount;
+                } else if (tx.type === 'expense') {
+                    totalExpense += amount;
+                }
+            });
+
+            const saldo = totalIncome - totalExpense;
+
+            statSaldo.textContent = formatRupiah(saldo);
+            statIncome.textContent = formatRupiah(totalIncome);
+            statExpense.textContent = formatRupiah(totalExpense);
+            statCount.textContent = transactions.length.toLocaleString('id-ID');
+        }
+
+        async function loadCategories(supabase) {
+            categoryLoading.classList.remove('hidden');
+            categoryEmpty.classList.add('hidden');
+            categoryTableBody.innerHTML = '';
+            hideCategoryMessage();
+
+            try {
+                // Ambil seluruh kategori dengan kolom id, name, is_active, created_at
+                const { data, error } = await supabase
+                    .from('categories')
+                    .select('id, name, is_active, created_at')
+                    .order('name', { ascending: true });
+
+                if (error) throw error;
+
+                categoriesList = data || [];
+                categoryLoading.classList.add('hidden');
+
+                if (categoriesList.length === 0) {
+                    categoryEmpty.classList.remove('hidden');
+                } else {
+                    categoriesList.forEach(cat => {
+                        const tr = document.createElement('tr');
+
+                        const dateObj = new Date(cat.created_at);
+                        const formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-';
+
+                        const isActive = cat.is_active !== false; // default true
+                        const statusBadgeClass = isActive ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
+                        const statusText = isActive ? 'Aktif' : 'Arsip';
+
+                        tr.innerHTML = `
+                            <td data-label="Nama Kategori" class="font-medium category-name-cell"></td>
+                            <td data-label="Status">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusBadgeClass}">
+                                    ${statusText}
+                                </span>
+                            </td>
+                            <td data-label="Dibuat Pada">${formattedDate}</td>
+                            <td data-label="Aksi" class="cell-actions">
+                                <button class="edit-cat-btn text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition duration-200" title="Ubah Nama Kategori" data-id="${cat.id}">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                ${isActive ? `
+                                <button class="archive-cat-btn text-amber-600 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 p-2 rounded-lg transition duration-200" title="Arsipkan Kategori" data-id="${cat.id}">
+                                    <i class="fa-solid fa-box-archive"></i>
+                                </button>
+                                ` : `
+                                <button class="unarchive-cat-btn text-emerald-600 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-lg transition duration-200" title="Aktifkan Kembali Kategori" data-id="${cat.id}">
+                                    <i class="fa-solid fa-box-open"></i>
+                                </button>
+                                `}
+                                <button class="delete-cat-btn text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition duration-200" title="Hapus Permanen Kategori" data-id="${cat.id}">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </td>
+                        `;
+                        // Aman dari XSS: gunakan textContent untuk nama kategori
+                        tr.querySelector('.category-name-cell').textContent = cat.name;
+                        categoryTableBody.appendChild(tr);
+
+                        // Attach event listeners for category row actions
+                        const editCatBtn = tr.querySelector('.edit-cat-btn');
+                        const archiveCatBtn = tr.querySelector('.archive-cat-btn');
+                        const unarchiveCatBtn = tr.querySelector('.unarchive-cat-btn');
+                        const deleteCatBtn = tr.querySelector('.delete-cat-btn');
+
+                        editCatBtn.addEventListener('click', () => {
+                            editCategoryModalMsg.classList.add('hidden');
+                            editCategoryForm.reset();
+                            editCategoryIdInput.value = cat.id;
+                            editCategoryNameInput.value = cat.name;
+                            editCategoryModal.classList.remove('hidden');
+                        });
+
+                        if (archiveCatBtn) {
+                            archiveCatBtn.addEventListener('click', async () => {
+                                if (!currentAdminUser) {
+                                    showCategoryMessage('Akses ditolak. Admin belum terverifikasi.');
+                                    return;
+                                }
+                                if (!confirm(`Apakah Anda yakin ingin mengarsipkan kategori "${cat.name}"?`)) return;
+
+                                try {
+                                    const { error: updateErr } = await supabase
+                                        .from('categories')
+                                        .update({ is_active: false })
+                                        .eq('id', cat.id);
+
+                                    if (updateErr) throw updateErr;
+
+                                    showCategoryMessage(`Kategori "${cat.name}" berhasil diarsipkan.`, false);
+                                    await loadCategories(supabase);
+                                    await fetchTransactions(supabase);
+                                } catch (err) {
+                                    console.error('Error archiving category:', err.message);
+                                    showCategoryMessage('Gagal mengarsipkan kategori: ' + err.message);
+                                }
+                            });
+                        }
+
+                        if (unarchiveCatBtn) {
+                            unarchiveCatBtn.addEventListener('click', async () => {
+                                if (!currentAdminUser) {
+                                    showCategoryMessage('Akses ditolak. Admin belum terverifikasi.');
+                                    return;
+                                }
+                                if (!confirm(`Apakah Anda yakin ingin mengaktifkan kembali kategori "${cat.name}"?`)) return;
+
+                                try {
+                                    const { error: updateErr } = await supabase
+                                        .from('categories')
+                                        .update({ is_active: true })
+                                        .eq('id', cat.id);
+
+                                    if (updateErr) throw updateErr;
+
+                                    showCategoryMessage(`Kategori "${cat.name}" berhasil diaktifkan kembali.`, false);
+                                    await loadCategories(supabase);
+                                    await fetchTransactions(supabase);
+                                } catch (err) {
+                                    console.error('Error unarchiving category:', err.message);
+                                    showCategoryMessage('Gagal mengaktifkan kembali kategori: ' + err.message);
+                                }
+                            });
+                        }
+
+                        deleteCatBtn.addEventListener('click', async () => {
+                            if (!currentAdminUser) {
+                                showCategoryMessage('Akses ditolak. Admin belum terverifikasi.');
+                                return;
+                            }
+
+                            // Periksa apakah kategori sudah memiliki transaksi
+                            try {
+                                const { count, error: countErr } = await supabase
+                                    .from('transactions')
+                                    .select('*', { count: 'exact', head: true })
+                                    .eq('category_id', cat.id);
+
+                                if (countErr) throw countErr;
+
+                                if (count && count > 0) {
+                                    showCategoryMessage(`Kategori "${cat.name}" sudah digunakan oleh ${count} transaksi dan tidak dapat dihapus permanen. Silakan arsipkan kategori ini.`);
+                                    return;
+                                }
+
+                                if (!confirm(`Apakah Anda yakin ingin menghapus permanen kategori "${cat.name}"?`)) return;
+
+                                const { error: delErr } = await supabase
+                                    .from('categories')
+                                    .delete()
+                                    .eq('id', cat.id);
+
+                                if (delErr) {
+                                    // Tangani error RESTRICT foreign key jika masih terikat
+                                    if (delErr.code === '23503' || (delErr.message && delErr.message.includes('foreign key'))) {
+                                        throw new Error('Kategori sudah digunakan dalam transaksi sehingga tidak dapat dihapus. Harap arsipkan kategori.');
+                                    }
+                                    throw delErr;
+                                }
+
+                                showCategoryMessage(`Kategori "${cat.name}" berhasil dihapus permanen.`, false);
+                                await loadCategories(supabase);
+                                await fetchTransactions(supabase);
+                            } catch (err) {
+                                console.error('Error deleting category:', err.message);
+                                showCategoryMessage('Gagal menghapus kategori: ' + err.message);
+                            }
+                        });
+                    });
+                }
+
+                // Perbarui Dropdown Transaksi
+                updateTransactionCategoryDropdowns();
+
+            } catch (err) {
+                console.error('Error loading categories:', err.message);
+                categoryLoading.classList.add('hidden');
+                showCategoryMessage('Gagal memuat kategori: ' + err.message);
+            }
+        }
+
+        function updateTransactionCategoryDropdowns() {
+            updateReportCategoryOptions();
+            // 1. Dropdown Tambah Transaksi: HANYA menampilkan kategori aktif (is_active === true)
+            txCategorySelect.innerHTML = '<option value="">Pilih Kategori...</option>';
+            categoriesList
+                .filter(cat => cat.is_active !== false)
+                .forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.name;
+                    txCategorySelect.appendChild(opt);
+                });
+        }
+
+        async function fetchTransactions(supabase) {
+            txLoading.classList.remove('hidden');
+            txEmpty.classList.add('hidden');
+            txTableBody.innerHTML = '';
+            hideTxMessage();
+
+            try {
+                const { data, error } = await supabase
+                    .from('transactions')
+                    .select(`
+                        id,
+                        transaction_date,
+                        type,
+                        amount,
+                        description,
+                        category_id,
+                        nota_drive_file_id,
+                        nota_file_name,
+                        categories (
+                            id,
+                            name,
+                            is_active
+                        )
+                    `)
+                    .order('transaction_date', { ascending: false })
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                txLoading.classList.add('hidden');
+
+                const transactions = data || [];
+                
+                // Hitung dan perbarui 4 kartu statistik dari data asli Supabase
+                updateStatistics(transactions);
+                loadReportYears(supabase);
+
+                if (transactions.length === 0) {
+                    txEmpty.classList.remove('hidden');
+                    txCount.textContent = '0 transaksi';
+                    return;
+                }
+
+                txCount.textContent = `${transactions.length} transaksi`;
+
+                transactions.forEach(tx => {
+                    const tr = document.createElement('tr');
+                    
+                    // Format Date (DD/MM/YYYY)
+                    const dateObj = new Date(tx.transaction_date);
+                    const formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : tx.transaction_date;
+
+                    // Type Badge
+                    const isIncome = tx.type === 'income';
+                    tr.className = isIncome ? 'tx-income' : 'tx-expense';
+                    const typeBadgeClass = isIncome ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                    const typeText = isIncome ? 'Pemasukan' : 'Pengeluaran';
+
+                    // Amount styling
+                    const amountClass = isIncome ? 'text-green-600 font-semibold' : 'text-gray-900 font-semibold';
+                    const amountPrefix = isIncome ? '+ ' : '- ';
+
+                    const categoryName = tx.categories ? tx.categories.name : '-';
+                    const categoryArchived = tx.categories && tx.categories.is_active === false;
+
+                    tr.innerHTML = `
+                        <td data-label="Tanggal">${formattedDate}</td>
+                        <td data-label="Jenis">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${typeBadgeClass}">
+                                ${typeText}
+                            </span>
+                        </td>
+                        <td data-label="Kategori" class="category-cell"></td>
+                        <td data-label="Keterangan" class="cell-desc">${escapeHtml(tx.description || '-')}</td>
+                        <td data-label="Nominal" class="cell-amount">${amountPrefix}${formatRupiah(tx.amount)}</td>
+                        <td data-label="Aksi" class="cell-actions">
+                            ${tx.nota_drive_file_id ? `<button class="nota-btn text-emerald-600 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-lg transition duration-200" title="Lihat Nota" data-id="${tx.id}">
+                                <i class="fa-solid fa-receipt"></i>
+                            </button>` : ''}
+                            <button class="edit-btn text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition duration-200" title="Edit Transaksi" data-id="${tx.id}">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="delete-btn text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition duration-200" title="Hapus Transaksi" data-id="${tx.id}">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    // Aman dari XSS: gunakan textContent dan append badge arsip jika kategori diarsipkan
+                    const catCell = tr.querySelector('.category-cell');
+                    catCell.textContent = categoryName;
+                    if (categoryArchived) {
+                        const badge = document.createElement('span');
+                        badge.className = 'ml-2 px-1.5 py-0.5 text-xs bg-amber-100 text-amber-800 rounded';
+                        badge.textContent = 'Arsip';
+                        catCell.appendChild(badge);
+                    }
+
+                    txTableBody.appendChild(tr);
+
+                    // Attach event listeners for edit and delete buttons on this row
+                    const notaBtn = tr.querySelector('.nota-btn');
+                    if (notaBtn) {
+                        notaBtn.addEventListener('click', () => openNotaView(supabase, tx.id));
+                    }
+                    const editBtn = tr.querySelector('.edit-btn');
+                    const deleteBtn = tr.querySelector('.delete-btn');
+
+                    editBtn.addEventListener('click', () => {
+                        editModalMsg.classList.add('hidden');
+                        editTxForm.reset();
+                        
+                        // Populate modal fields
+                        editTxIdInput.value = tx.id;
+                        editTxTypeSelect.value = tx.type;
+                        
+                        // Populate category dropdown: 
+                        // Ketentuan 8: Dropdown edit transaksi harus tetap dapat menampilkan kategori arsip yang sedang digunakan transaksi lama.
+                        editTxCategorySelect.innerHTML = '<option value="">Pilih Kategori...</option>';
+                        
+                        let currentTxCategoryFound = false;
+                        categoriesList.forEach(cat => {
+                            if (cat.id === tx.category_id) {
+                                currentTxCategoryFound = true;
+                            }
+                            // Tampilkan jika aktif OR jika kategori tersebut adalah kategori transaksi lama ini (meskipun arsip)
+                            if (cat.is_active !== false || cat.id === tx.category_id) {
+                                const opt = document.createElement('option');
+                                opt.value = cat.id;
+                                opt.textContent = cat.name + (cat.is_active === false ? ' (Arsip)' : '');
+                                if (cat.id === tx.category_id) {
+                                    opt.selected = true;
+                                }
+                                editTxCategorySelect.appendChild(opt);
+                            }
+                        });
+
+                        // Fallback jika kategori tidak ditemukan di list (misal terhapus/edge case)
+                        if (!currentTxCategoryFound && tx.categories) {
+                            const opt = document.createElement('option');
+                            opt.value = tx.category_id;
+                            opt.textContent = tx.categories.name + ' (Arsip)';
+                            opt.selected = true;
+                            editTxCategorySelect.appendChild(opt);
+                        }
+
+                        editTxAmountInput.value = tx.amount;
+                        editTxDateInput.value = tx.transaction_date;
+                        editTxDescriptionInput.value = tx.description || '';
+
+                        // Bagian nota: tampilkan nota lama, bisa ganti atau hapus
+                        editNotaHasCurrent = !!tx.nota_drive_file_id;
+                        editNotaCurrent.classList.toggle('hidden', !editNotaHasCurrent);
+                        editNotaNone.classList.toggle('hidden', editNotaHasCurrent);
+                        editNotaRemoveWrap.classList.toggle('hidden', !editNotaHasCurrent);
+                        editNotaRemove.checked = false;
+                        editNotaFileInput.disabled = false;
+                        editNotaName.textContent = tx.nota_file_name || '';
+                        editNotaActionLabel.textContent = editNotaHasCurrent ? 'mengganti' : 'menambah';
+                        editNotaViewBtn.onclick = () => openNotaView(supabase, tx.id);
+
+                        editTxModal.classList.remove('hidden');
+                    });
+
+                    deleteBtn.addEventListener('click', async () => {
+                        if (!currentAdminUser) {
+                            showTxMessage('Akses ditolak. Admin belum terverifikasi.');
+                            return;
+                        }
+
+                        if (!confirm(`Apakah Anda yakin ingin menghapus transaksi tanggal ${formattedDate} sebesar ${formatRupiah(tx.amount)}?`)) {
+                            return;
+                        }
+
+                        try {
+                            const supabase = await supabasePromise;
+                            
+                            // Re-verify admin role before delete
+                            const { data: profile, error: profileError } = await supabase
+                                .from('profiles')
+                                .select('role')
+                                .eq('id', currentAdminUser.id)
+                                .single();
+
+                            if (profileError || !profile || profile.role !== 'admin') {
+                                throw new Error('Akses ditolak: Hanya admin terverifikasi yang dapat menghapus transaksi.');
+                            }
+
+                            // Hapus transaksi terlebih dahulu.
+                            const { error: deleteError } = await supabase
+                                .from('transactions')
+                                .delete()
+                                .eq('id', tx.id);
+
+                            if (deleteError) throw deleteError;
+
+                            // Bersihkan nota di Google Drive setelah transaksi berhasil dihapus.
+                            let notaWarning = '';
+                            if (tx.nota_drive_file_id) {
+                                try {
+                                    const notaBody = await notaJson(
+                                        await notaRequest(supabase, 'DELETE', {
+                                            file_id: tx.nota_drive_file_id
+                                        })
+                                    );
+
+                                    if (notaBody.warning) {
+                                        notaWarning = ' ' + notaBody.warning;
+                                    }
+                                } catch (notaErr) {
+                                    console.error('Gagal membersihkan nota:', notaErr.message);
+                                    notaWarning = ' Namun file nota di Google Drive gagal dibersihkan.';
+                                }
+                            }
+
+                            await fetchTransactions(supabase);
+                            showTxMessage('Transaksi berhasil dihapus.' + notaWarning, !!notaWarning);
+                        } catch (err) {
+                            console.error('Error deleting transaction:', err.message);
+                            showTxMessage('Gagal menghapus transaksi: ' + err.message);
+                        }
+                    });
+                });
+
+            } catch (err) {
+                console.error('Error fetching transactions:', err.message);
+                txLoading.classList.add('hidden');
+                showTxMessage('Gagal memuat data transaksi: ' + err.message);
+            }
+        }
+
+        async function checkUserAndRole(supabase) {
+            try {
+                const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+                if (sessionError) throw sessionError;
+
+                if (!session || !session.user) {
+                    showLoginView();
+                    return;
+                }
+
+                const user = session.user;
+                
+                // Periksa role pengguna melalui tabel profiles
+                const { data: profile, error: profileError } = await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', user.id)
+                    .single();
+
+                if (profileError || !profile || profile.role !== 'admin') {
+                    // Bukan admin, jangan tampilkan dashboard admin
+                    await supabase.auth.signOut();
+                    showLoginView();
+                    if (profile && profile.role !== 'admin') {
+                        showMessage('Akses ditolak. Hanya role admin yang boleh masuk.');
+                    }
+                    return;
+                }
+
+                // Tampilkan dashboard admin
+                adminEmailSpan.textContent = user.email;
+                currentAdminUser = user;
+                loginContainer.classList.add('hidden');
+                dashboardContainer.classList.remove('hidden');
+                showView(location.hash.slice(1));
+
+                // Muat kategori dan data transaksi
+                await loadCategories(supabase);
+                await fetchTransactions(supabase);
+            } catch (err) {
+                console.error('Error checking auth/role:', err.message);
+                showLoginView();
+            }
+        }
+
+        function showLoginView() {
+            loginContainer.classList.remove('hidden');
+            dashboardContainer.classList.add('hidden');
+        }
+
+        // ---------- Sidebar & tampilan (view) ----------
+        const VIEW_TITLES = {
+            dashboard: 'Dashboard', kategori: 'Kategori', transaksi: 'Transaksi & Nota',
+            laporan: 'Laporan PDF', informasi: 'Papan Informasi Warga', drive: 'Google Drive & QR Code', docs: 'Dokumentasi Website'
+        };
+        const adminSidebar = document.getElementById('admin-sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        const sidebarOpenBtn = document.getElementById('sidebar-open');
+        const viewTitleEl = document.getElementById('view-title');
+
+        function openSidebar() {
+            adminSidebar.classList.add('is-open');
+            sidebarBackdrop.classList.remove('hidden');
+            sidebarOpenBtn.setAttribute('aria-expanded', 'true');
+        }
+        function closeSidebar() {
+            adminSidebar.classList.remove('is-open');
+            sidebarBackdrop.classList.add('hidden');
+            sidebarOpenBtn.setAttribute('aria-expanded', 'false');
+        }
+        sidebarOpenBtn.addEventListener('click', openSidebar);
+        sidebarBackdrop.addEventListener('click', closeSidebar);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+        document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', closeSidebar));
+
+        function showView(name) {
+            if (!VIEW_TITLES[name]) name = 'dashboard';
+            document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('hidden', el.dataset.view !== name));
+            document.querySelectorAll('[data-nav]').forEach(a => {
+                if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+            });
+            viewTitleEl.textContent = VIEW_TITLES[name];
+            document.title = VIEW_TITLES[name] + ' - Admin Kas RW 08';
+            closeSidebar();
+            window.scrollTo(0, 0);
+            if (name === 'informasi') loadInfo();
+            if (name === 'drive') renderQr();
+            if (name === 'docs') loadDocs();
+        }
+        window.addEventListener('hashchange', () => {
+            if (currentAdminUser) showView(location.hash.slice(1));
+        });
+
+        // ---------- QR Code arsip Google Drive (dibuat lokal di browser) ----------
+        const QR_TITLE = 'ARSIP DIGITAL KAS RW 08';
+        const QR_CAPTION = 'Scan untuk mengakses arsip Google Drive RW 08';
+        const qrCanvas = document.getElementById('qr-canvas');
+        const qrStatus = document.getElementById('qr-status');
+        let qrDrawn = false;
+
+        function wrapText(ctx, text, maxWidth) {
+            const lines = []; let line = '';
+            text.split(' ').forEach(word => {
+                const test = line ? line + ' ' + word : word;
+                if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; } else { line = test; }
+            });
+            if (line) lines.push(line);
+            return lines;
+        }
+
+        function drawQrPoster() {
+            const matrix = window.KasQR.matrix(DRIVE_FOLDER_URL, 'Q');
+            const n = matrix.length, quiet = 4;
+            const cell = Math.floor(800 / (n + quiet * 2));
+            const size = cell * (n + quiet * 2);
+            const W = qrCanvas.width, H = qrCanvas.height;
+            const ctx = qrCanvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#17332D'; ctx.lineWidth = 6; ctx.strokeRect(24, 24, W - 48, H - 48);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#17332D'; ctx.font = '600 70px "Public Sans", system-ui, sans-serif';
+            ctx.fillText(QR_TITLE, W / 2, 175);
+            const x0 = Math.round((W - size) / 2), y0 = 250;
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x0, y0, size, size);
+            ctx.fillStyle = '#000000';
+            for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+                if (matrix[r][col]) ctx.fillRect(x0 + (col + quiet) * cell, y0 + (r + quiet) * cell, cell, cell);
+            }
+            ctx.fillStyle = '#17332D'; ctx.font = '500 46px "Public Sans", system-ui, sans-serif';
+            wrapText(ctx, QR_CAPTION, W - 160).forEach((ln, i) => ctx.fillText(ln, W / 2, y0 + size + 90 + i * 60));
+            ctx.fillStyle = '#66716D'; ctx.font = '400 32px "Public Sans", system-ui, sans-serif';
+            ctx.fillText('KKN.III.A.2  |  Sindurejan RW 08', W / 2, H - 70);
+        }
+
+        async function renderQr() {
+            document.getElementById('admin-open-drive').href = DRIVE_FOLDER_URL;
+            const urlLink = document.getElementById('qr-url');
+            urlLink.href = DRIVE_FOLDER_URL; urlLink.textContent = DRIVE_FOLDER_URL;
+            if (qrDrawn) return;
+            try {
+                if (!window.KasQR) throw new Error('Library QR Code tidak termuat.');
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
+                drawQrPoster();
+                qrDrawn = true;
+                qrStatus.classList.add('hidden');
+            } catch (err) {
+                console.error('Gagal membuat QR Code:', err);
+                qrStatus.textContent = 'Gagal membuat QR Code: ' + err.message;
+                qrStatus.className = 'text-sm text-red-700';
+            }
+        }
+
+        document.getElementById('qr-download').addEventListener('click', async () => {
+            await renderQr();
+            if (!qrDrawn) return;
+            qrCanvas.toBlob(blob => {
+                if (!blob) { qrStatus.textContent = 'Gagal membuat file PNG.'; qrStatus.className = 'text-sm text-red-700'; return; }
+                const objUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = objUrl; a.download = 'QR-Arsip-Digital-Kas-RW-08.png';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
+            }, 'image/png');
+        });
+
+        document.getElementById('qr-print').addEventListener('click', async () => {
+            await renderQr();
+            if (!qrDrawn) return;
+            const img = document.getElementById('qr-print-img');
+            img.src = qrCanvas.toDataURL('image/png');
+            try { await img.decode(); } catch (_) {}
+            document.body.classList.add('printing-qr');
+            window.addEventListener('afterprint', () => document.body.classList.remove('printing-qr'), { once: true });
+            window.print();
+        });
+
+        // ---------- Dokumentasi Website (dimuat dari server, wajib token admin) ----------
+        const docsStatus = document.getElementById('docs-status');
+        const docsContent = document.getElementById('docs-content');
+        let docsLoaded = false;
+
+        async function loadDocs() {
+            if (docsLoaded) return;
+            docsStatus.className = 'text-sm text-gray-600 py-6 text-center';
+            docsStatus.textContent = 'Memuat dokumentasi...';
+            try {
+                const supabase = await supabasePromise;
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) throw new Error('Sesi admin berakhir. Silakan login ulang.');
+                const response = await fetch('/api/drive/check?view=docs', { headers: { 'Authorization': 'Bearer ' + session.access_token } });
+                let body = {};
+                try { body = await response.json(); } catch (_) {}
+                if (!response.ok || !body.html) throw new Error(body.error || body.message || ('HTTP ' + response.status));
+                docsContent.innerHTML = body.html; // HTML tepercaya dari server (hanya terkirim ke admin)
+                docsContent.querySelectorAll('[data-doc-link]').forEach(a => a.addEventListener('click', e => {
+                    e.preventDefault();
+                    const target = document.getElementById(a.dataset.docLink);
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }));
+                docsStatus.classList.add('hidden');
+                docsLoaded = true;
+            } catch (err) {
+                docsStatus.className = 'text-sm text-red-700 py-6 text-center';
+                docsStatus.textContent = 'Gagal memuat dokumentasi: ' + err.message + ' Buka menu ini lagi untuk mencoba kembali.';
+            }
+        }
+        function clearDocs() { docsContent.innerHTML = ''; docsLoaded = false; }
+
+        // ---------- Papan Informasi Warga (hak tulis ditegakkan oleh RLS) ----------
+        const infoForm = document.getElementById('info-form');
+        const infoList = document.getElementById('info-admin-list');
+        const infoMessage = document.getElementById('info-message');
+        const infoSave = document.getElementById('info-save');
+        const infoCancel = document.getElementById('info-cancel');
+        const infoFields = Object.fromEntries(['title', 'category', 'body', 'date', 'start', 'end', 'place']
+            .map(key => [key, document.getElementById('info-' + key)]));
+        let infoEditId = null;
+        let infoEditHasPlace = false; // true jika baris yang diedit punya kolom tempat
+        // ---------- Lampiran PDF Papan Informasi ----------
+        const infoPdfInput = document.createElement('input');
+        infoPdfInput.type = 'file';
+        infoPdfInput.id = 'info-pdf-input';
+        infoPdfInput.name = 'announcement_pdf';
+        infoPdfInput.accept = 'application/pdf,.pdf';
+        infoPdfInput.className = 'info-pdf-input';
+        infoPdfInput.setAttribute('aria-label', 'Lampiran PDF opsional');
+        infoPdfInput.addEventListener('change', () => {
+            if (infoPdfInput.files[0] && infoPdfInput.files[0].size > 4 * 1024 * 1024) {
+                showInfoMessage('PDF maksimal 4 MB.', true);
+                infoPdfInput.value = '';
+            }
+        });
+
+        const infoPdfPanel = document.createElement('div');
+        infoPdfPanel.className = 'info-pdf-admin';
+        const infoPdfLabel = document.createElement('label');
+        infoPdfLabel.textContent = 'Lampiran PDF (opsional, maksimal 4 MB)';
+        infoPdfLabel.htmlFor = 'info-pdf-input';
+        const infoPdfStatus = document.createElement('p');
+        infoPdfStatus.className = 'info-pdf-status';
+        infoPdfStatus.textContent = 'Belum ada lampiran.';
+        const infoPdfDelete = document.createElement('button');
+        infoPdfDelete.type = 'button';
+        infoPdfDelete.className = 'btn btn-danger info-pdf-delete hidden';
+        infoPdfDelete.textContent = 'Hapus lampiran PDF';
+        infoPdfPanel.append(infoPdfLabel, infoPdfInput, infoPdfStatus, infoPdfDelete);
+        infoForm.insertBefore(infoPdfPanel, infoSave.parentElement);
+
+        let infoPdfExisting = false;
+
+        function setInfoPdfState(row) {
+            infoPdfExisting = !!(row && row.pdf_drive_file_id);
+            infoPdfInput.value = '';
+            infoPdfStatus.textContent = infoPdfExisting
+                ? 'Lampiran saat ini: ' + (row.pdf_file_name || 'PDF tersedia') + '. Pilih file baru untuk mengganti.'
+                : 'Belum ada lampiran PDF.';
+            infoPdfDelete.classList.toggle('hidden', !infoPdfExisting);
+        }
+
+        async function infoPdfRequest(method, id, file) {
+            const supabase = await supabasePromise;
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) throw new Error('Sesi admin berakhir. Silakan login kembali.');
+
+            const headers = { Authorization: 'Bearer ' + session.access_token };
+            const options = { method, headers };
+
+            if (file) {
+                headers['Content-Type'] = 'application/octet-stream';
+                headers['X-Announcement-Mime'] = 'application/pdf';
+                headers['X-Announcement-Filename'] = encodeURIComponent(file.name);
+                options.body = file;
+            }
+
+            const response = await fetch(
+                '/api/drive/announcement?announcement_id=' + encodeURIComponent(id),
+                options
+            );
+            let body = {};
+            try { body = await response.json(); } catch (_) {}
+            if (!response.ok) throw new Error(body.error || 'Gagal memproses lampiran PDF.');
+            return body;
+        }
+
+        infoPdfDelete.addEventListener('click', async () => {
+            if (!infoEditId || !infoPdfExisting) return;
+            if (!confirm('Hapus lampiran PDF dari pengumuman ini?')) return;
+
+            infoPdfDelete.disabled = true;
+            try {
+                await infoPdfRequest('DELETE', infoEditId);
+                infoPdfExisting = false;
+                infoPdfStatus.textContent = 'Lampiran PDF sudah dihapus.';
+                infoPdfDelete.classList.add('hidden');
+                showInfoMessage('Lampiran PDF berhasil dihapus.');
+            } catch (err) {
+                showInfoMessage('Gagal menghapus PDF: ' + err.message, true);
+            } finally {
+                infoPdfDelete.disabled = false;
+            }
+        });
+
+        CATEGORIES.forEach(name => infoFields.category.add(new Option(name, name)));
+
+        function showInfoMessage(text, isError) {
+            infoMessage.textContent = text;
+            infoMessage.className = 'text-sm ' + (isError ? 'text-red-700' : 'text-green-700');
+        }
+        function infoState(text) {
+            const p = document.createElement('p');
+            p.className = 'info-state';
+            p.textContent = text;
+            infoList.replaceChildren(p);
+        }
+        function resetInfoForm() {
+            infoForm.reset();
+            setInfoPdfState(null);
+            infoEditId = null;
+            infoEditHasPlace = false;
+            document.getElementById('info-form-title').textContent = 'Tambah informasi';
+            infoSave.textContent = 'Simpan informasi';
+            infoCancel.classList.add('hidden');
+        }
+        function editInfo(row) {
+            setInfoPdfState(row);
+            infoEditId = row[COL.id];
+            infoEditHasPlace = COL.place in row;
+            infoFields.place.value = row[COL.place] || '';
+            infoFields.title.value = row[COL.title] || '';
+            // Kategori lama di luar daftar harus dipilih ulang
+            infoFields.category.value = CATEGORIES.includes(row[COL.category]) ? row[COL.category] : '';
+            infoFields.body.value = row[COL.content] || '';
+            infoFields.date.value = row[COL.date] || '';
+            infoFields.start.value = (row[COL.start] || '').slice(0, 5);
+            infoFields.end.value = (row[COL.end] || '').slice(0, 5);
+            document.getElementById('info-form-title').textContent = 'Edit informasi';
+            infoSave.textContent = 'Simpan perubahan';
+            infoCancel.classList.remove('hidden');
+            infoMessage.className = 'hidden';
+            infoForm.scrollIntoView({ block: 'start' });
+            infoFields.title.focus({ preventScroll: true });
+        }
+        async function deleteInfo(row, button) {
+            if (!confirm(`Hapus informasi "${row[COL.title]}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+            button.disabled = true;
+            try {
+                if (row.pdf_drive_file_id) await infoPdfRequest('DELETE', row[COL.id]);
+                const supabase = await supabasePromise;
+                const { data, error } = await supabase.from(TABLE).delete().eq(COL.id, row[COL.id]).select();
+                if (error) throw error;
+                if (!data.length) throw new Error('Tidak ada data yang dihapus. Periksa hak akses admin.');
+                if (infoEditId === row[COL.id]) resetInfoForm();
+                showInfoMessage('Informasi dihapus.');
+                await loadInfo();
+            } catch (err) {
+                button.disabled = false;
+                showInfoMessage('Gagal menghapus: ' + err.message, true);
+            }
+        }
+        function actionButton(label, className, onClick) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn ' + className;
+            button.textContent = label;
+            button.addEventListener('click', () => onClick(button));
+            return button;
+        }
+        async function loadInfo() {
+            if (!infoList.querySelector('article')) infoState('Memuat informasi...');
+            try {
+                const supabase = await supabasePromise;
+                const rows = await fetchAnnouncements(supabase);
+                if (!rows.length) return infoState('Belum ada informasi. Isi formulir di atas untuk menambahkan.');
+                infoList.replaceChildren(...rows.map(row => {
+                    const card = createCard(row, { showStatus: true });
+                    const actions = document.createElement('div');
+                    actions.className = 'info-actions';
+                    actions.append(
+                        actionButton('Edit', 'btn-secondary', () => editInfo(row)),
+                        actionButton('Hapus', 'btn-danger', button => deleteInfo(row, button))
+                    );
+                    card.append(actions);
+                    return card;
+                }));
+            } catch (err) {
+                infoState('Gagal memuat informasi: ' + err.message);
+            }
+        }
+        // Rapikan jam saat selesai diketik: 1930 / 19.30 -> 19:30
+        [infoFields.start, infoFields.end].forEach(input => input.addEventListener('change', () => {
+            input.value = normalizeTime(input.value) ?? input.value;
+        }));
+        infoCancel.addEventListener('click', () => { resetInfoForm(); infoMessage.className = 'hidden'; });
+        document.getElementById('info-reset').addEventListener('click', () => { resetInfoForm(); infoMessage.className = 'hidden'; });
+
+        infoForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const f = infoFields;
+
+            if ([f.date, f.start, f.end].some(input => input.validity.badInput)) {
+                return showInfoMessage('Lengkapi tanggal atau jam, atau kosongkan.', true);
+            }
+
+            const selectedPdf = infoPdfInput.files[0] || null;
+            if (selectedPdf) {
+                if (selectedPdf.type !== 'application/pdf' && !selectedPdf.name.toLowerCase().endsWith('.pdf')) {
+                    return showInfoMessage('File lampiran harus PDF.', true);
+                }
+                if (selectedPdf.size > 4 * 1024 * 1024) {
+                    return showInfoMessage('PDF maksimal 4 MB.', true);
+                }
+            }
+
+            const { payload, error: invalid } = buildPayload({
+                title: f.title.value, category: f.category.value, content: f.body.value,
+                date: f.date.value, start: f.start.value, end: f.end.value,
+                place: f.place.value, hasPlace: infoEditHasPlace
+            });
+            if (invalid) return showInfoMessage(invalid, true);
+
+            infoSave.disabled = true;
+            infoSave.textContent = 'Menyimpan...';
+
+            try {
+                const supabase = await supabasePromise;
+                const table = supabase.from(TABLE);
+                const { data, error } = infoEditId
+                    ? await table.update(payload).eq(COL.id, infoEditId).select()
+                    : await table.insert(payload).select();
+
+                if (error) throw error;
+                if (!data || !data.length) throw new Error('Tidak ada data yang tersimpan. Periksa hak akses admin.');
+
+                const savedRow = data[0];
+
+                if (selectedPdf) {
+                    infoSave.textContent = 'Mengunggah PDF...';
+                    try {
+                        await infoPdfRequest('POST', savedRow[COL.id], selectedPdf);
+                    } catch (uploadError) {
+                        await loadInfo();
+                        showInfoMessage('Informasi tersimpan, tetapi PDF gagal diunggah: ' + uploadError.message, true);
+                        resetInfoForm();
+                        return;
+                    }
+                }
+
+                resetInfoForm();
+                showInfoMessage('Informasi dan lampiran berhasil disimpan.');
+                await loadInfo();
+            } catch (err) {
+                const noColumn = ['PGRST204', '42703'].includes(err.code) && err.message.includes(COL.place);
+                showInfoMessage(noColumn
+                    ? 'Belum tersimpan: kolom Tempat belum ada di database. Jalankan migrasi SQL, atau kosongkan Tempat.'
+                    : 'Gagal menyimpan: ' + err.message, true);
+            } finally {
+                infoSave.disabled = false;
+                infoSave.textContent = infoEditId ? 'Simpan perubahan' : 'Simpan informasi';
+            }
+        });
+
+        async function init() {
+            const supabase = await supabasePromise;
+            if (!supabase) {
+                showMessage('Gagal memuat client Supabase.');
+                return;
+            }
+
+            // Periksa sesi saat halaman dimuat
+            await checkUserAndRole(supabase);
+
+            // Handle Login Submit
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideMessage();
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Memproses...';
+
+                try {
+                    const { data, error } = await supabase.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                    if (error) throw error;
+
+                    // Periksa role setelah login
+                    await checkUserAndRole(supabase);
+                } catch (err) {
+                    showMessage(err.message || 'Login gagal. Periksa kembali email dan password.');
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Masuk';
+                }
+            });
+
+            // Handle Logout
+            logoutBtn.addEventListener('click', async () => {
+                try {
+                    const { error } = await supabase.auth.signOut();
+                    if (error) throw error;
+                    document.getElementById('email').value = '';
+                    document.getElementById('password').value = '';
+                    hideMessage();
+                    currentAdminUser = null;
+                    clearDocs();
+                    resetInfoForm();
+                    infoMessage.className = 'hidden';
+                    infoList.replaceChildren();
+                    history.replaceState(null, '', location.pathname);
+                    showLoginView();
+                } catch (err) {
+                    console.error('Logout error:', err.message);
+                }
+            });
+
+            // Handle Toggle Password Visibility
+            const togglePasswordBtn = document.getElementById('toggle-password');
+            const passwordInput = document.getElementById('password');
+            const togglePasswordIcon = document.getElementById('toggle-password-icon');
+
+            if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
+                togglePasswordBtn.addEventListener('click', () => {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    if (type === 'text') {
+                        togglePasswordIcon.className = 'fa-solid fa-eye-slash';
+                    } else {
+                        togglePasswordIcon.className = 'fa-solid fa-eye';
+                    }
+                });
+            }
+
+            // Google Drive Integration Elements & Logic
+            const checkDriveBtn = document.getElementById('check-drive-btn');
+            const driveStatusText = document.getElementById('drive-status-text');
+            const driveResult = document.getElementById('drive-result');
+
+            async function checkGoogleDriveConnection() {
+                if (!checkDriveBtn || checkDriveBtn.disabled) return;
+                checkDriveBtn.disabled = true;
+                const originalText = checkDriveBtn.innerHTML;
+                checkDriveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Memeriksa...';
+                
+                if (driveStatusText) driveStatusText.textContent = 'Memeriksa koneksi...';
+                if (driveResult) {
+                    driveResult.classList.add('hidden');
+                    driveResult.textContent = '';
+                }
+
+                try {
+                    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+                    if (sessionError || !session) {
+                        throw new Error('Sesi tidak ditemukan. Silakan login kembali.');
+                    }
+
+                    const response = await fetch('/api/drive/check', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${session.access_token}`
+                        }
+                    });
+
+                    const contentType = response.headers.get('content-type');
+                    let result;
+                    if (contentType && contentType.includes('application/json')) {
+                        result = await response.json();
+                    } else {
+                        const text = await response.text();
+                        throw new Error(text || `HTTP error! status: ${response.status}`);
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(result.message || result.error || `HTTP error! status: ${response.status}`);
+                    }
+
+                    if (driveStatusText) driveStatusText.textContent = 'Terhubung';
+                    if (driveResult) {
+                        driveResult.className = 'mt-4 p-4 text-sm rounded border bg-emerald-50 border-emerald-200 text-emerald-800';
+                        while (driveResult.firstChild) {
+                            driveResult.removeChild(driveResult.firstChild);
+                        }
+                        const p1 = document.createElement('p');
+                        p1.className = 'font-semibold';
+                        const i1 = document.createElement('i');
+                        i1.className = 'fa-solid fa-circle-check mr-1';
+                        p1.appendChild(i1);
+                        p1.appendChild(document.createTextNode(' Google Drive Terhubung'));
+
+                        const p2 = document.createElement('p');
+                        p2.className = 'text-xs mt-1';
+                        p2.textContent = 'Koneksi folder root dan arsip aktif.';
+
+                        driveResult.appendChild(p1);
+                        driveResult.appendChild(p2);
+                        driveResult.classList.remove('hidden');
+                    }
+
+                } catch (err) {
+                    console.error('Error checking Google Drive:', err);
+                    if (driveStatusText) driveStatusText.textContent = 'Gagal terhubung';
+                    if (driveResult) {
+                        driveResult.className = 'mt-4 p-4 text-sm rounded border bg-red-50 border-red-200 text-red-800';
+                        while (driveResult.firstChild) {
+                            driveResult.removeChild(driveResult.firstChild);
+                        }
+                        const p1 = document.createElement('p');
+                        p1.className = 'font-semibold';
+                        const i1 = document.createElement('i');
+                        i1.className = 'fa-solid fa-circle-xmark mr-1';
+                        p1.appendChild(i1);
+                        p1.appendChild(document.createTextNode(' Gagal Memeriksa Koneksi'));
+
+                        const p2 = document.createElement('p');
+                        p2.className = 'text-xs mt-1';
+                        p2.textContent = err.message || 'Terjadi kesalahan tidak dikenal.';
+
+                        driveResult.appendChild(p1);
+                        driveResult.appendChild(p2);
+                        driveResult.classList.remove('hidden');
+                    }
+                } finally {
+                    checkDriveBtn.disabled = false;
+                    checkDriveBtn.innerHTML = originalText;
+                }
+            }
+
+            if (checkDriveBtn) {
+                checkDriveBtn.addEventListener('click', checkGoogleDriveConnection);
+            }
+            if (reportGenerateBtn) {
+                initReportFilters();
+                loadReportYears(supabase);
+                updateReportCategoryOptions();
+                reportGenerateBtn.addEventListener('click', () => generateReportPdf(supabase));
+            }
+
+            // --- KATEGORI MODALS & HANDLERS ---
+            openAddCategoryModalBtn.addEventListener('click', () => {
+                addCategoryModalMsg.classList.add('hidden');
+                addCategoryForm.reset();
+                addCategoryModal.classList.remove('hidden');
+            });
+
+            const closeAddCategoryModal = () => {
+                addCategoryModal.classList.add('hidden');
+            };
+
+            closeAddCategoryModalBtn.addEventListener('click', closeAddCategoryModal);
+            cancelAddCategoryBtn.addEventListener('click', closeAddCategoryModal);
+
+            // 1. Tambah Kategori Baru
+            addCategoryForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                addCategoryModalMsg.classList.add('hidden');
+
+                if (!currentAdminUser) {
+                    addCategoryModalMsg.textContent = 'Akses ditolak. Admin belum terverifikasi.';
+                    addCategoryModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    addCategoryModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const name = newCategoryNameInput.value.trim();
+                if (!name) {
+                    addCategoryModalMsg.textContent = 'Nama kategori wajib diisi.';
+                    addCategoryModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    addCategoryModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                saveCategoryBtn.disabled = true;
+                const origBtnText = saveCategoryBtn.innerHTML;
+                saveCategoryBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyimpan...';
+
+                try {
+                    // Validasi nama duplikat secara case-insensitive / exact
+                    const existing = categoriesList.find(c => c.name.toLowerCase() === name.toLowerCase());
+                    if (existing) {
+                        throw new Error(`Kategori dengan nama "${name}" sudah ada.`);
+                    }
+
+                    const { error: insertErr } = await supabase
+                        .from('categories')
+                        .insert([{ name, is_active: true }]);
+
+                    if (insertErr) {
+                        if (insertErr.code === '23505' || (insertErr.message && insertErr.message.includes('unique'))) {
+                            throw new Error(`Kategori dengan nama "${name}" sudah ada.`);
+                        }
+                        throw insertErr;
+                    }
+
+                    closeAddCategoryModal();
+                    addCategoryForm.reset();
+                    await loadCategories(supabase);
+                    showCategoryMessage(`Kategori "${name}" berhasil ditambahkan.`, false);
+                } catch (err) {
+                    console.error('Error adding category:', err.message);
+                    addCategoryModalMsg.textContent = err.message;
+                    addCategoryModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    addCategoryModalMsg.classList.remove('hidden');
+                } finally {
+                    saveCategoryBtn.disabled = false;
+                    saveCategoryBtn.innerHTML = origBtnText;
+                }
+            });
+
+            const closeEditCategoryModal = () => {
+                editCategoryModal.classList.add('hidden');
+                editCategoryForm.reset();
+                editCategoryModalMsg.classList.add('hidden');
+            };
+
+            closeEditCategoryModalBtn.addEventListener('click', closeEditCategoryModal);
+            cancelEditCategoryBtn.addEventListener('click', closeEditCategoryModal);
+
+            // 2. Ubah Nama Kategori
+            editCategoryForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                editCategoryModalMsg.classList.add('hidden');
+
+                if (!currentAdminUser) {
+                    editCategoryModalMsg.textContent = 'Akses ditolak. Admin belum terverifikasi.';
+                    editCategoryModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editCategoryModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const catId = editCategoryIdInput.value;
+                const newName = editCategoryNameInput.value.trim();
+
+                if (!newName) {
+                    editCategoryModalMsg.textContent = 'Nama kategori wajib diisi.';
+                    editCategoryModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editCategoryModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                updateCategoryBtn.disabled = true;
+                const origUpdateBtn = updateCategoryBtn.innerHTML;
+                updateCategoryBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Memperbarui...';
+
+                try {
+                    // Validasi duplikat nama dengan kategori lain
+                    const duplicate = categoriesList.find(c => c.id !== catId && c.name.toLowerCase() === newName.toLowerCase());
+                    if (duplicate) {
+                        throw new Error(`Kategori dengan nama "${newName}" sudah ada.`);
+                    }
+
+                    const { error: updateErr } = await supabase
+                        .from('categories')
+                        .update({ name: newName })
+                        .eq('id', catId);
+
+                    if (updateErr) {
+                        if (updateErr.code === '23505' || (updateErr.message && updateErr.message.includes('unique'))) {
+                            throw new Error(`Kategori dengan nama "${newName}" sudah ada.`);
+                        }
+                        throw updateErr;
+                    }
+
+                    closeEditCategoryModal();
+                    await loadCategories(supabase);
+                    await fetchTransactions(supabase);
+                    showCategoryMessage(`Kategori berhasil diperbarui menjadi "${newName}".`, false);
+                } catch (err) {
+                    console.error('Error updating category name:', err.message);
+                    editCategoryModalMsg.textContent = err.message;
+                    editCategoryModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editCategoryModalMsg.classList.remove('hidden');
+                } finally {
+                    updateCategoryBtn.disabled = false;
+                    updateCategoryBtn.innerHTML = origUpdateBtn;
+                }
+            });
+
+            // --- TRANSACTIONS MODALS & HANDLERS ---
+            const closeEditModal = () => {
+                editTxModal.classList.add('hidden');
+                editTxForm.reset();
+                editModalMsg.classList.add('hidden');
+            };
+
+            // Memilih file baru dan "hapus nota" saling meniadakan
+            editNotaFileInput.addEventListener('change', () => {
+                if (editNotaFileInput.files.length > 0) {
+                    editNotaRemove.checked = false;
+                    editNotaRemove.disabled = true;
+                } else {
+                    editNotaRemove.disabled = false;
+                }
+            });
+            editNotaRemove.addEventListener('change', () => {
+                editNotaFileInput.disabled = editNotaRemove.checked;
+                if (editNotaRemove.checked) editNotaFileInput.value = '';
+            });
+
+            closeEditTxModalBtn.addEventListener('click', closeEditModal);
+            cancelEditTxBtn.addEventListener('click', closeEditModal);
+
+            // Handle Update Transaction Submit
+            editTxForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                editModalMsg.classList.add('hidden');
+
+                if (!currentAdminUser) {
+                    editModalMsg.textContent = 'Akses ditolak. Admin belum terverifikasi.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const txId = editTxIdInput.value;
+                const type = editTxTypeSelect.value;
+                const category_id = editTxCategorySelect.value;
+                const amountVal = editTxAmountInput.value;
+                const transaction_date = editTxDateInput.value;
+                const description = editTxDescriptionInput.value.trim();
+
+                // Validasi jenis, kategori, nominal, dan tanggal
+                if (!type || (type !== 'income' && type !== 'expense')) {
+                    editModalMsg.textContent = 'Jenis transaksi tidak valid.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                if (!category_id) {
+                    editModalMsg.textContent = 'Silakan pilih kategori transaksi.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const amount = parseFloat(amountVal);
+                if (isNaN(amount) || amount <= 0) {
+                    editModalMsg.textContent = 'Nominal transaksi harus lebih besar dari 0.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                if (!transaction_date) {
+                    editModalMsg.textContent = 'Tanggal transaksi wajib diisi.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                // Validasi tanggal sesuai constraint database
+                const selectedDate = new Date(transaction_date + 'T00:00:00');
+                const now = new Date();
+                const todayLocal = new Date(
+                    now.getFullYear(),
+                    now.getMonth(),
+                    now.getDate()
+                );
+                const minimumDate = new Date('2000-01-01T00:00:00');
+
+                if (isNaN(selectedDate.getTime()) ||
+                    selectedDate < minimumDate ||
+                    selectedDate > todayLocal) {
+                    editModalMsg.textContent = 'Tanggal transaksi harus antara 01-01-2000 dan hari ini.';
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const editNotaFile = editNotaFileInput.files[0] || null;
+                const editNotaFileError = validateNotaFileClient(editNotaFile);
+                if (editNotaFileError) {
+                    editModalMsg.textContent = editNotaFileError;
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                    return;
+                }
+                const removeNota = editNotaHasCurrent && editNotaRemove.checked && !editNotaFile;
+
+                updateTxBtn.disabled = true;
+                const originalUpdateBtnText = updateTxBtn.innerHTML;
+                updateTxBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Memperbarui...';
+
+                try {
+                    // Verifikasi kembali role admin melalui profiles
+                    const { data: profile, error: profileError } = await supabase
+                        .from('profiles')
+                        .select('role')
+                        .eq('id', currentAdminUser.id)
+                        .single();
+
+                    if (profileError || !profile || profile.role !== 'admin') {
+                        throw new Error('Akses ditolak: Hanya admin terverifikasi yang dapat memperbarui transaksi.');
+                    }
+
+                    // Jalankan Supabase UPDATE pada tabel transactions dengan filter .eq('id', txId)
+                    const { error: updateError } = await supabase
+                        .from('transactions')
+                        .update({
+                            type,
+                            category_id,
+                            amount,
+                            transaction_date,
+                            description: description || null
+                        })
+                        .eq('id', txId);
+
+                    if (updateError) throw updateError;
+
+                    // Nota: tidak ada perubahan -> nota lama dipertahankan (tidak ada request nota sama sekali)
+                    let notaFailure = null;
+                    let notaWarning = '';
+                    if (editNotaFile || removeNota) {
+                        try {
+                            const notaRes = editNotaFile
+                                ? await notaRequest(supabase, 'POST', { transaction_id: txId }, editNotaFile)
+                                : await notaRequest(supabase, 'DELETE', { transaction_id: txId });
+                            const notaBody = await notaJson(notaRes);
+                            if (notaBody.warning) notaWarning = ' ' + notaBody.warning;
+                        } catch (notaErr) {
+                            notaFailure = notaErr.message;
+                        }
+                    }
+
+                    if (notaFailure) {
+                        // Data transaksi sudah tersimpan; modal tetap terbuka agar nota bisa dicoba lagi.
+                        await fetchTransactions(supabase);
+                        editModalMsg.textContent = 'Data transaksi tersimpan, tetapi nota gagal diproses: ' + notaFailure;
+                        editModalMsg.className = 'p-3 rounded text-sm bg-amber-100 text-amber-800 border border-amber-400';
+                        editModalMsg.classList.remove('hidden');
+                        return;
+                    }
+
+                    // Setelah berhasil, tutup modal dan jalankan fetchTransactions(supabase)
+                    closeEditModal();
+                    await fetchTransactions(supabase);
+                    showTxMessage('Transaksi berhasil diperbarui.' + notaWarning, !!notaWarning);
+
+                } catch (err) {
+                    console.error('Error updating transaction:', err.message);
+                    editModalMsg.textContent = 'Gagal memperbarui transaksi: ' + err.message;
+                    editModalMsg.className = 'p-3 rounded text-sm bg-red-100 text-red-700 border border-red-400';
+                    editModalMsg.classList.remove('hidden');
+                } finally {
+                    updateTxBtn.disabled = false;
+                    updateTxBtn.innerHTML = originalUpdateBtnText;
+                }
+            });
+
+            openAddTxModalBtn.addEventListener('click', () => {
+                hideModalMsg();
+                addTxForm.reset();
+                // Set default date to today
+                const today = getLocalDateString();
+
+                txDateInput.value = today;
+                addTxModal.classList.remove('hidden');
+            });
+
+            const closeModal = () => {
+                addTxModal.classList.add('hidden');
+            };
+
+            closeAddTxModalBtn.addEventListener('click', closeModal);
+            cancelAddTxBtn.addEventListener('click', closeModal);
+
+            // Handle Add Transaction Submit
+            addTxForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideModalMsg();
+
+                // Pastikan hanya admin terverifikasi yang dapat menyimpan
+                if (!currentAdminUser) {
+                    showModalMsg('Akses ditolak. Admin belum terverifikasi.');
+                    return;
+                }
+
+                const type = document.getElementById('tx-type').value;
+                const category_id = txCategorySelect.value;
+                const amountVal = document.getElementById('tx-amount').value;
+                const transaction_date = txDateInput.value;
+                const description = document.getElementById('tx-description').value.trim();
+
+                // Validasi kategori
+                if (!category_id) {
+                    showModalMsg('Silakan pilih kategori transaksi.');
+                    return;
+                }
+
+                // Validasi nominal > 0
+                const amount = parseFloat(amountVal);
+                if (isNaN(amount) || amount <= 0) {
+                    showModalMsg('Nominal transaksi harus lebih besar dari 0.');
+                    return;
+                }
+
+                // Validasi jenis
+                if (!type || (type !== 'income' && type !== 'expense')) {
+                    showModalMsg('Jenis transaksi tidak valid.');
+                    return;
+                }
+
+                // Validasi tanggal
+                if (!transaction_date) {
+                    showModalMsg('Tanggal transaksi wajib diisi.');
+                    return;
+                }
+
+                const addNotaFile = addNotaInput.files[0] || null;
+                const addNotaFileError = validateNotaFileClient(addNotaFile);
+                if (addNotaFileError) {
+                    showModalMsg(addNotaFileError);
+                    return;
+                }
+
+                // Cegah submit ganda dengan menonaktifkan tombol Simpan
+                saveTxBtn.disabled = true;
+                const originalBtnText = saveTxBtn.innerHTML;
+                saveTxBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyimpan...';
+
+                try {
+                    // Periksa kembali role admin sebelum insert
+                    const { data: profile, error: profileError } = await supabase
+                        .from('profiles')
+                        .select('role')
+                        .eq('id', currentAdminUser.id)
+                        .single();
+
+                    if (profileError || !profile || profile.role !== 'admin') {
+                        throw new Error('Akses ditolak: Hanya admin terverifikasi yang dapat menambah transaksi.');
+                    }
+
+                    // Insert ke tabel transactions
+                    const { data: insertedTx, error: insertError } = await supabase
+                        .from('transactions')
+                        .insert([
+                            {
+                                type,
+                                category_id,
+                                amount,
+                                transaction_date,
+                                description: description || null,
+                                created_by: currentAdminUser.id
+                            }
+                        ])
+                        .select('id')
+                        .single();
+
+                    if (insertError) throw insertError;
+
+                    // Upload nota (jika ada). Transaksi sudah tersimpan; jika nota gagal, admin diberi tahu dan bisa mengulang lewat Edit.
+                    let addNotaFailure = null;
+                    if (addNotaFile) {
+                        try {
+                            await notaJson(await notaRequest(supabase, 'POST', { transaction_id: insertedTx.id }, addNotaFile));
+                        } catch (notaErr) {
+                            addNotaFailure = notaErr.message;
+                        }
+                    }
+
+                    // Setelah berhasil: tutup modal, reset form, panggil fetchTransactions
+                    closeModal();
+                    addTxForm.reset();
+                    await fetchTransactions(supabase);
+                    if (addNotaFailure) {
+                        showTxMessage('Transaksi tersimpan, tetapi nota gagal diunggah: ' + addNotaFailure + ' Buka Edit transaksi untuk mengunggah ulang.');
+                    }
+
+                } catch (err) {
+                    console.error('Error saving transaction:', err.message);
+                    showModalMsg('Gagal menyimpan transaksi: ' + err.message);
+                } finally {
+                    saveTxBtn.disabled = false;
+                    saveTxBtn.innerHTML = originalBtnText;
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,171 @@
+--- a/public/announcements.js
++++ b/public/announcements.js
+@@ -99,7 +99,12 @@
+     return node;
+ }
+ 
+-export function createCard(row, { showStatus = false } = {}) {
++// Isi dianggap panjang jika melebihi batas karakter atau baris (dipakai untuk Baca Selengkapnya).
++const LONG_CHARS = 140;
++const LONG_LINES = 3;
++const isLong = text => text.length > LONG_CHARS || text.split('\n').length > LONG_LINES;
++
++export function createCard(row, { showStatus = false, collapsible = false } = {}) {
+     const card = el('article', 'info-card');
+     const meta = el('div', 'info-meta');
+     meta.append(el('span', 'info-category', row[COL.category] || 'Lainnya'));
+@@ -125,7 +130,22 @@
+         line.append(icon, el('span', '', `Tempat: ${place}`));
+         card.append(line);
+     }
+-    card.append(el('p', 'info-content', row[COL.content] || ''));
++    const contentText = row[COL.content] || '';
++    const content = el('p', 'info-content', contentText);
++    card.append(content);
++    // Hanya halaman publik: isi panjang diringkas, dibuka lewat tombol
++    if (collapsible && isLong(contentText)) {
++        content.classList.add('is-clamped');
++        const toggle = el('button', 'info-more', 'Baca Selengkapnya');
++        toggle.type = 'button';
++        toggle.setAttribute('aria-expanded', 'false');
++        toggle.addEventListener('click', () => {
++            const open = content.classList.toggle('is-clamped') === false;
++            toggle.textContent = open ? 'Tutup' : 'Baca Selengkapnya';
++            toggle.setAttribute('aria-expanded', String(open));
++        });
++        card.append(toggle);
++    }
+ 
+     const when = new Date(publishedTime(row));
+     if (!Number.isNaN(when.getTime())) {
+--- a/public/index.html
++++ b/public/index.html
+@@ -72,6 +72,7 @@
+             <div id="info-list" class="info-list" aria-live="polite">
+                 <p class="info-state">Memuat informasi warga...</p>
+             </div>
++            <div id="info-footer" class="info-footer"></div>
+         </section>
+ 
+         <!-- Ringkasan Saldo Per Kategori -->
+@@ -241,18 +242,94 @@
+         import { fetchAnnouncements, createCard } from './announcements.js';
+ 
+         const list = document.getElementById('info-list');
++        const footer = document.getElementById('info-footer');
++        const board = document.getElementById('papan-informasi');
++        const HOME_COUNT = 3;
++        const PAGE_SIZE = 5;
++        let rows = [];
++        let mode = 'home';
++        let page = 1;
++
+         const state = text => {
+             const p = document.createElement('p');
+             p.className = 'info-state';
+             p.textContent = text;
+             list.replaceChildren(p);
++            footer.replaceChildren();
++        };
++        const button = (label, className, onClick, disabled = false) => {
++            const b = document.createElement('button');
++            b.type = 'button';
++            b.className = className;
++            b.textContent = label;
++            b.disabled = disabled;
++            b.addEventListener('click', onClick);
++            return b;
++        };
++        // Mode "semua" ditandai hash #semua-informasi agar tombol Back browser berfungsi
++        const HASH = '#semua-informasi';
++        let pushed = false;
++        const toTop = () => board.scrollIntoView({ block: 'start' });
++        const syncFromHash = () => {
++            const wantAll = location.hash === HASH;
++            if (!wantAll) pushed = false;
++            if (wantAll === (mode === 'all')) return;
++            mode = wantAll ? 'all' : 'home';
++            page = 1;
++            if (rows.length) { render(); toTop(); }
+         };
++        const goPage = n => { page = n; render(); toTop(); };
++        const openAll = () => {
++            if (location.hash === HASH) return syncFromHash();
++            pushed = true;
++            location.hash = HASH; // memicu hashchange -> syncFromHash
++        };
++        const goHome = () => {
++            if (location.hash !== HASH) return syncFromHash();
++            if (pushed) history.back(); // hapus entri riwayat yang kita tambahkan
++            else { history.replaceState(null, '', location.pathname + location.search); syncFromHash(); }
++        };
++        window.addEventListener('hashchange', syncFromHash);
++        mode = location.hash === HASH ? 'all' : 'home';
++
++        function render() {
++            footer.replaceChildren();
++            if (mode === 'home') {
++                // rows sudah urut terbaru ke terlama; hanya 3 kartu dibuat
++                list.replaceChildren(...rows.slice(0, HOME_COUNT).map(row => createCard(row, { collapsible: true })));
++                if (rows.length > HOME_COUNT) {
++                    footer.append(button('Lihat Semua Informasi', 'btn btn-primary info-all', openAll));
++                }
++                return;
++            }
++            const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
++            page = Math.min(Math.max(page, 1), pages);
++            const from = (page - 1) * PAGE_SIZE;
++            const shown = rows.slice(from, from + PAGE_SIZE);
++            // Hanya kartu halaman aktif yang dibuat
++            list.replaceChildren(...shown.map(row => createCard(row, { collapsible: true })));
++
++            const nav = document.createElement('nav');
++            nav.className = 'info-pager';
++            nav.setAttribute('aria-label', 'Halaman informasi');
++            const status = document.createElement('p');
++            status.className = 'info-pager-status';
++            status.textContent = `Halaman ${page} dari ${pages} · ${rows.length} informasi`;
++            const row = document.createElement('div');
++            row.className = 'info-pager-buttons';
++            row.append(
++                button('Sebelumnya', 'btn btn-secondary', () => goPage(page - 1), page <= 1),
++                button('Selanjutnya', 'btn btn-secondary', () => goPage(page + 1), page >= pages)
++            );
++            nav.append(status, row);
++            footer.append(nav, button('Kembali ke halaman utama', 'btn btn-primary info-back', goHome));
++        }
+ 
+         try {
+             const client = await supabasePromise;
+             if (!client) throw new Error('Klien Supabase tidak tersedia.');
+-            const rows = await fetchAnnouncements(client, { publishedOnly: true });
+-            if (rows.length) list.replaceChildren(...rows.map(row => createCard(row)));
++            rows = await fetchAnnouncements(client, { publishedOnly: true });
++            if (rows.length) render();
+             else state('Belum ada informasi untuk warga.');
+         } catch (err) {
+             console.warn('Gagal memuat papan informasi:', err.message);
+--- a/public/theme.css
++++ b/public/theme.css
+@@ -497,3 +497,21 @@
+         min-height: 52px;
+     }
+ }
++
++/* PAPAN INFORMASI: ringkas, Baca Selengkapnya, pagination (halaman publik) */
++html body .info-board { overflow-x: hidden; }
++html body .info-content.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
++html body .info-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: .1rem; padding: 0 .25rem; background: none; border: 0; color: var(--brass); font-weight: 700; font-size: .875rem; cursor: pointer; }
++html body .info-more:hover { text-decoration: underline; }
++html body .info-footer { display: flex; flex-direction: column; align-items: center; gap: .75rem; margin-top: 1rem; }
++html body .info-footer:empty { display: none; }
++html body .info-footer > .btn { width: 100%; max-width: 24rem; min-height: 48px; }
++html body .info-pager { width: 100%; max-width: 24rem; display: flex; flex-direction: column; gap: .6rem; }
++html body .info-pager-status { text-align: center; font-size: .875rem; font-weight: 600; color: var(--muted); }
++html body .info-pager-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
++html body .info-pager-buttons .btn { min-height: 48px; padding-left: .5rem; padding-right: .5rem; }
++html body .info-footer .btn:disabled { opacity: .45; }
++@media (max-width: 480px) {
++    html body .info-card { padding: .85rem .9rem; }
++    html body .info-title { font-size: 1.15rem; }
++}
