@@ -27,3 +27,5 @@ backup-pre-pdf/
 *.backup
 *.backup-*
 backup-pre-pdf/
+
+.env.local
